@@ -280,13 +280,14 @@ export class AuthController {
     // 🛡️ ADMINISTRATOR
     // 👉 NO puede seleccionar libremente otro colegio
     // 👉 Se utiliza directamente el schoolId almacenado en su JWT
-    @Roles(
+    //@Roles(
         // 👑 El SYSTEM_ADMINISTRATOR puede registrar administradores
-        RoleName.SYSTEM_ADMINISTRATOR,
+    //    RoleName.SYSTEM_ADMINISTRATOR,
 
         // 🛡️ Un ADMINISTRATOR también puede registrar otros administradores
-        RoleName.ADMINISTRATOR
-    )
+    //    RoleName.ADMINISTRATOR
+    //)
+    @Public()
     @Post('register/administrator')
     // ✅ Indicamos que, si el registro se realiza correctamente, responderemos con HTTP 201 Created
     @HttpCode(HttpStatus.CREATED) 
