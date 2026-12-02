@@ -18,6 +18,9 @@ POST -> https://proyecto-colegio-production.up.railway.app/api/auth/register
     "documentNumber": "12345678"
 }
 
+git add .
+git commit - m 
+git push origin main
 
 ⬅️ respuesta:
 

@@ -1,11 +1,13 @@
 // 📄 Tipos de documento admitidos por el sistema
 
-// 👉 Esto permite registrar estudiantes, administradores, docentes, apoderados:
+// 👉 Esto permite registrar estudiantes, administradores, docentes y apoderados:
 // ✅ Peruanos (DNI)
-// ✅ Extranjeros con Pasaporte
-// ✅ Extranjeros con Carnét de extranjería
+// ✅ Extranjeros con pasaporte
+// ✅ Extranjeros con Carné de Extranjería
+// ✅ Personas con Permiso Temporal de Permanencia
+//
 // 🧠 Mucho más flexible que tener solamente un campo "dni"
-export enum DocumentType{
+export enum DocumentType {
 
     // 🇵🇪 Documento Nacional de Identidad
     DNI = 'DNI',
@@ -13,10 +15,10 @@ export enum DocumentType{
     // 🌎 Pasaporte
     PASSPORT = 'PASSPORT',
 
-    // 🪪 Carnét de Extranjería
+    // 🪪 Carné de Extranjería
     CE = 'CE',
 
-    // 📄 Permiso temporal de permanencia
+    // 📄 Permiso Temporal de Permanencia
     PPT = 'PPT'
  
 }

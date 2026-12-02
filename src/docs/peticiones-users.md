@@ -1,10 +1,11 @@
-✅ OBTENER TODOS LOS USUARIO 
+✅ OBTENER TODOS LOS USUARIOS
 
 GET -> http://localhost:3000/api/users
 
-➡️ petición : NO LLEVA BODY
+➡️ petición: NO LLEVA BODY
 
-⬅️ respuesta :
+
+⬅️ respuesta:
 
 {
     "success": true,
@@ -12,7 +13,7 @@ GET -> http://localhost:3000/api/users
     "data": [
         {
             "id": "bc8e1298-4235-4fd2-ba07-1da169dedd26",
-            "email": "guardian@test.com",
+            "username": "juan.perez",
             "firstName": "Juan",
             "lastName": "Pérez",
             "role": {
@@ -32,7 +33,7 @@ GET -> http://localhost:3000/api/users
         },
         {
             "id": "7bab1799-c82d-46da-92b0-04bdb2eb77e9",
-            "email": "student@test.com",
+            "username": "maria.perez",
             "firstName": "María",
             "lastName": "Pérez",
             "role": {
@@ -52,7 +53,7 @@ GET -> http://localhost:3000/api/users
         },
         {
             "id": "8a6a699a-a663-4353-821c-4babd24502cd",
-            "email": "teacher@test.com",
+            "username": "carlos.ramirez",
             "firstName": "Carlos",
             "lastName": "Ramirez",
             "role": {
@@ -72,7 +73,7 @@ GET -> http://localhost:3000/api/users
         },
         {
             "id": "fa3750ec-3837-44b0-8149-d69100a13bfd",
-            "email": "admin2@test.com",
+            "username": "marco.baron2",
             "firstName": "Marco",
             "lastName": "Barón",
             "role": {
@@ -92,7 +93,7 @@ GET -> http://localhost:3000/api/users
         },
         {
             "id": "05077f10-4a7a-4d36-9a95-a06b6a5a0dd4",
-            "email": "admin@test.com",
+            "username": "marco.baron",
             "firstName": "Marco",
             "lastName": "Barón",
             "role": {
@@ -112,5 +113,3 @@ GET -> http://localhost:3000/api/users
         }
     ]
 }
- 
------------------------------------------------------------------------------

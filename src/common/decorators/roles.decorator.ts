@@ -1,73 +1,120 @@
 // 📦 Importamos SetMetadata desde NestJS
-// 🔹 SetMetadata permite "pega información" (metadata) a un endpoint
+// 🔹 SetMetadata permite "pegar información" (metadata) a un endpoint
 // 👉 Esa información luego será leída por los Guards (como RolesGuard)
 import { SetMetadata } from "@nestjs/common";
 
 
-// 🧠 ¿QUÉ ESTAMOS CREANDO AQUI?
+// 🧠 ¿QUÉ ESTAMOS CREANDO AQUÍ?
 // 👉 Un decorador personalizado llamado @Roles()
 // 👉 Sirve para definir QUIÉN puede acceder a un endpoint
 
+
 // 🏷️ Exportamos una constante llamada Roles
-// 🔹 (...roles: string[]) = "rest operator"
-// 👉 Significa que puedes mandar MUCHOS roles
-
+// 🔹 (...roles: string[]) = rest operator
+// 👉 Significa que podemos enviar uno o varios roles
+//
 // 🔥 Ejemplo:
-// @Roles('ADMIN', 'TEACHER'), asi mandes solo uno
-export const Roles = ( ...roles : string[] ) =>  
+//
+// @Roles('ADMINISTRATOR')
+//
+// o:
+//
+// @Roles('ADMINISTRATOR', 'TEACHER')
+export const Roles = (...roles: string[]) =>  
 
-    // 🧠 SetMetadata (clave, valor)
+    // 🧠 SetMetadata(clave, valor)
     // 👉 clave: 'roles'
-    // 👉 valor: el array de roles que enviaste
+    // 👉 valor: el array de roles que enviamos
     SetMetadata('roles', roles);
 
 
-    // 🧠 ¿Qué está pasando realmente?
-    // 👉 Cuando usas:
-    /* 
-        @Roles('ADMINISTRATOR', 'STUDENT', 'GUARDIAN', 'TEACHER')
-        @Get()
-        findAll(){}
+// 🧠 ¿Qué está pasando realmente?
+//
+// 👉 Cuando usamos:
+//
+// @Roles('ADMINISTRATOR', 'STUDENT', 'GUARDIAN', 'TEACHER')
+// @Get()
+// findAll(){}
+//
+// 🔥 Internamente podemos imaginar que NestJS guarda algo así:
+//
+// {
+//     handler: findAll,
+//     metadata: {
+//         roles: [
+//             'ADMINISTRATOR',
+//             'STUDENT',
+//             'GUARDIAN',
+//             'TEACHER'
+//         ]
+//     }
+// }
 
-        🔥 Internamente Nest guarda algo asi:
 
-        {
-            handler: findAll,
-            metadata:{
-                roles: ['ADMINISTRATOR', 'STUDENT', 'GUARDIAN', 'TEACHER]
-            }
-        }
-    */
+// 🧠 ¿Quién usa esa metadata?
+// 👉 Nuestro RolesGuard 👈
+//
+// 🔥 El Guard hace algo como:
+//
+// const requiredRoles = this.reflector.getAllAndOverride<string[]>(
+//     'roles',
+//     [
+//         context.getHandler(),
+//         context.getClass()
+//     ]
+// );
 
-    // 🧠 ¿Quién usa esa metadata?
-    // 👉 Tu RolesGuard 👈
-    // 🔥 El guard hace algo como:
-    // const requiredRoles = this.reflector.getAllAndOverride<string[]>(
-    //     'roles',
-    //     [context.getHandler(), context.getClass()]
-    // );
 
-    // 🧠 Traducción
-    // 👉 "Oye Nest..."
-    // 🔍 Busca si este endpoint tiene metadata 'roles'
-    // 👉 Si encuentra:
-    // requiredRoles: ['ADMINISTRATOR', 'STUDENT',...]
-    // 👉 Si NO lo encuentra:
-    // requiredRoles = undefined
+// 🧠 Traducción:
+//
+// 👉 "Oye NestJS..."
+//
+// 🔍 Busca si este endpoint o controller tiene metadata llamada 'roles'
+//
+// 👉 Si encuentra:
+//
+// requiredRoles = ['ADMINISTRATOR', 'STUDENT', ...]
+//
+// 👉 Si NO encuentra:
+//
+// requiredRoles = undefined
 
- 
-    // ⭐️ SETMETADATA permite crear decoradores personalizados que guardan información (metadata) en un endpoint
-    // 👉 Ejemplo:
-    // @Public() guarda: {isPublic: true}
-    // @Roles('ADMINISTRATOR') guarda: { roles: ['ADMINISTRATOR] }
-    // 🔥 Esa metadata NO hace nada por si sola
-    // 👉 Los Guards (AuthGuard, RolesGuard) la leen para tomar decisiones
-    // 💡 Ejemplo:
-    // - isPublic = true -> no exige JWT
-    // - roles = ['ADMINISTRATOR'] -> valida si el usuario tiene ese rol
 
-    // 🟠 4. roles.decorator.ts
-    // 👉 Este define QUIÉN puede entrar 👤
-    // Ejemplo
-    // 🔹 @Roles('ADMINISTRATOR')
-    // 💡 En simple: ❗️ "Solo ADMINISTRATOR puede pasar"
+// ⭐️ SetMetadata permite crear decoradores personalizados que guardan información (metadata)
+//
+// 👉 Ejemplo:
+//
+// @Public()
+// guarda:
+//
+// { isPublic: true }
+//
+// @Roles('ADMINISTRATOR')
+// guarda:
+//
+// { roles: ['ADMINISTRATOR'] }
+//
+// 🔥 Esa metadata NO hace nada por sí sola
+//
+// 👉 Los Guards la leen para tomar decisiones
+
+
+// 💡 Ejemplos:
+//
+// isPublic = true
+// 👉 JwtAuthGuard permite pasar sin exigir JWT
+//
+// roles = ['ADMINISTRATOR']
+// 👉 RolesGuard valida si el usuario autenticado tiene ese rol
+
+
+// 🟠 4. roles.decorator.ts
+// 👉 Este define QUIÉN puede entrar 👤
+//
+// 🔥 Ejemplo:
+//
+// @Roles('ADMINISTRATOR')
+//
+// 💡 En simple:
+//
+// ❗️ "Solo un usuario con rol ADMINISTRATOR puede pasar"

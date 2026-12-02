@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { SchoolService } from './school.service';
 import { RoleName } from 'src/entities/users.entity';
 import { CreateSchoolDto } from './dto/create-school.dto';
@@ -124,12 +124,13 @@ export class SchoolController {
 
 
     // 🔍 Obtener un colegio por su identificador
-    // 📍 Endpoint: GET /schools:/:id
+    // 📍 Endpoint: GET /schools/:id
     // 📥 Devuelve el colegio solicitado
     @Get(':id')
     async findOne(
         // 📥 Identificador único (UUID) del colegio
-        @Param('id') id: string,
+        // 👉 Rechaza identificadores con formato inválido
+        @Param('id', ParseUUIDPipe) id: string,
     ) : Promise<ApiResponse<School>>{
 
         // 🚀 Solicitamos al servicio buscar el colegio

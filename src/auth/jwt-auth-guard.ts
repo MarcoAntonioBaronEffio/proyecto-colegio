@@ -4,7 +4,7 @@
 // 🔹 Permite conocer información como:
 // 👉 El método del controller que se intentará ejecutar
 // 👉 El controller al que pertenece ese método
-// 👉 El tipo de ejecución: HTTP, WebSocket 
+// 👉 El tipo de ejecución: HTTP, WebSocket
 // 👉 Los argumentos de la ejecución
 //
 // 🌎 Cuando trabajamos con HTTP, también nos permite acceder a la petición request y a la respuesta response
@@ -30,231 +30,376 @@
         controller  // 🏫 clase donde está ese endpoint
     }
 */
+
 // 🔍 Qué significa cada cosa
-// 🟢 1 context.getHandler()
+
+// 🟢 1.- context.getHandler()
 // 👉 Te da el endpoint exacto
 // Ejemplo:
+//
 // @Get()
 // findAll()
+//
 // 👉 Ese findAll es el handler
 // 💡 Traducción: 🎯 ¿Qué función se va a ejecutar?
 
 // -------------------------------------------------------
 
-// 🔵 2 context.getClass()
+// 🔵 2.- context.getClass()
 // 👉 Te da el controller completo
-// 🔹 Ejemplo
-// @Controller('school-year)
+// 🔹 Ejemplo:
+//
+// @Controller('school-year')
 // export class SchoolYearController{}
-// 💡 Traducción: 🏫 "¿En qué clase está ese endpoint?" en este caso nos devuelve "SchoolYearController"
+//
+// 💡 Traducción: 🏫 "¿En qué clase está ese endpoint?"
+// 👉 En este caso nos devuelve "SchoolYearController"
 
 // -------------------------------------------------------
 
-
 // 🟠 3.- context.switchToHttp().getRequest()
-// 👉 Te da el request real de la petición HTTP, datos de la petición
+// 👉 Te da el request real de la petición HTTP, es decir, los datos de la petición
 // 💡 ¿Qué significa esto?
-// 🎯 "Dame todo lo que el cliente está enviando a esta petición"
-// 🧠 Paso a paso 
-// 🔹 context.switchToHttp() -> cambiar a HTTP
+// 🎯 "Dame todo lo relacionado con esta petición HTTP"
+//
+// 🧠 Paso a paso:
+//
+// 🔹 context.switchToHttp() -> cambiar al contexto HTTP
 // 👉 Le dice a Nest:
-// 🗣️ "Oye ... esta petición es HTTP (no WebSocket, no GraphQL")
+// 🗣️ "Oye... esta ejecución es HTTP (no WebSocket, no GraphQL)"
+//
 // 🔹 getRequest()
-// 👉 Ahora si:
+// 👉 Ahora sí:
 // 🗣️ "Dame el objeto request"
-
-// 📦 ¿Qué contiene request? Aqui está lo importante
-// 🟡 request.headers -> 👉 Cabecera de la petición: request.headers.authorization
-// 💡 Ejemplo: Authorization: Bearer eyJhbGciOiJIUzI1Ni...
-// 🔵 request.body -> 👉 Datos enviados por el cliente 
-// 💡 Ejemplo: { "email" : "test@test.com", "password": "123456" }
-// 🔴 request.user -> 👉 Aqui está la magia: request.user
-// 💡 Esto NO viene del cliente directamente -> 👉 Lo agrega tu JWTStrategy
-// 🧠 ¿De dónde sale request.user? Cuando usamos @UserGuards(JwtAuthGuard)
-// 👉 Pasa esto:
-// 1.- El guard valida el token
-// 2.- JwtStrategy decodifica el JWT
-// 3.- Nest guarda el paylaod aquí 👇
+//
+// 📦 ¿Qué contiene request? Aquí está lo importante:
+//
+// 🟡 request.headers -> 👉 Cabeceras de la petición
+// 💡 Ejemplo: request.headers.authorization
+// 💡 Authorization: Bearer eyJhbGciOiJIUzI1Ni...
+//
+// 🔵 request.body -> 👉 Datos enviados por el cliente
+// 💡 Ejemplo: { "username" : "admin", "password": "12345678" }
+//
+// 🔴 request.user -> 👉 Aquí está la magia: request.user
+// 💡 Esto NO viene directamente del cliente
+// 👉 Lo agrega Passport después de ejecutar nuestra JwtStrategy
+//
+// 🧠 ¿De dónde sale request.user?
+// 👉 Cuando una ruta protegida pasa por JwtAuthGuard:
+//
+// 1.- El Guard ejecuta Passport mediante AuthGuard('jwt')
+// 2.- Passport ejecuta JwtStrategy
+// 3.- JwtStrategy valida y devuelve el payload
+// 4.- Passport guarda el resultado aquí 👇
+//
 // 🔹 request.user = payload
-// 🔥 Ejemplo real
-// Si tu JWT tiene: { "sub":123", "email":"admin@test.com", "role": "ADMINISTRATOR" }
-// 👉 Entonces esto nos da la decodificación del token JWT (payload): request.user = { "sub":123", "email":"admin@test.com", "role": "ADMINISTRATOR" }
-// 👉 El JWT se valida y se decodifica, se obtiene el payload y se guarda en request.user, con eso ya podemos obtener el rol.
+//
+// 🔥 Ejemplo real:
+//
+// Si tu JWT tiene:
+//
+// {
+//     "sub": "123",
+//     "username": "admin",
+//     "roleName": "ADMINISTRATOR"
+// }
+//
+// 👉 Entonces, después de validar y decodificar el JWT:
+//
+// request.user = {
+//     "sub": "123",
+//     "username": "admin",
+//     "roleName": "ADMINISTRATOR"
+// }
+//
+// 👉 El JWT se valida y se decodifica, se obtiene el payload y se guarda en request.user
+// 👉 Con esto posteriormente podemos acceder a los datos del usuario autenticado
 
 // ⭐️ Injectable -> permite que esta clase sea gestionada por el sistema de inyección de dependencias
 import { ExecutionContext , Injectable } from "@nestjs/common";
 
-// 🧠 Reflector -> herramienta para leer metadata de decorators 
-// 👉 Es como un "lector" de etiquetas que tú colocas en tus endpoint
-// 👉 Tú decoras tus endpoints asi:
-// @Public          @Roles('ADMIN)
-// @Get             @Post
-// findAll(){}      create(){}
 
-// 🔥 El problema (@Public, @Roles) no hacen nada por sí solos
-// 👉 Solo colocan una especio de etiqueta invisible(metadata)
-// 🧩 Entonces entra Reflactor es una herramienta que LEE esas etiquetas (metadata)
+// 🧠 Reflector -> herramienta para leer metadata de decorators
+// 👉 Es como un "lector" de etiquetas que tú colocas en tus endpoints
+//
+// 👉 Tú decoras tus endpoints así:
+//
+// @Public()          @Roles('ADMINISTRATOR')
+// @Get()             @Post()
+// findAll(){}        create(){}
+//
+// 🔥 El problema:
+// 👉 @Public() y @Roles() no hacen nada por sí solos
+// 👉 Solo colocan una especie de etiqueta invisible (metadata)
+//
+// 🧩 Entonces entra Reflector:
+// 👉 Es una herramienta que LEE esas etiquetas (metadata)
 import { Reflector } from "@nestjs/core";
- 
-// 🛡️ AuthGuard -> guard genérico 
-// 🔥 ¿Y qué hace internamente? AuthGuard('jwt') hace todo esto automáticamente:
-// 1️⃣ Lee el token del header: busca esto: Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-// 💡 Traducción: 👉 "A ver... ¿me mandaste un token?"
-// 2️⃣ Ejecuta tu estrategia JWT. Aqui entre tu: JwtStrategy. 
-// 💡 Traducción: 👉 "Voy a decodificar el token y validar si es correcto"
-// 3️⃣ Si todo está bien -> 👉 Agrega esto al request
-// request.user = { sub:"123", email: "admin@test.com", role: "ADMINISTRATOR"  }
- 
+
+
+// 🛡️ AuthGuard -> Guard genérico
+//
+// 🔥 ¿Y qué hace internamente?
+// AuthGuard('jwt') hace todo esto automáticamente:
+//
+// 1️⃣ Lee el token del header:
+// 👉 Busca esto:
+// Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+//
+// 💡 Traducción:
+// 👉 "A ver... ¿me mandaste un token?"
+//
+// 2️⃣ Ejecuta tu estrategia JWT
+// 👉 Aquí entra nuestra JwtStrategy
+//
+// 💡 Traducción:
+// 👉 "Voy a validar y decodificar el token"
+//
+// 3️⃣ Si todo está bien:
+// 👉 Agrega el resultado al request
+//
+// request.user = {
+//     sub: "123",
+//     username: "admin",
+//     roleName: "ADMINISTRATOR"
+// }
+//
 // ⭐️ Guard es una clase que decide si una request puede continuar o no
 // 💡 Es como un portero de discoteca 🚪
+//
 // - Si cumples las reglas -> ✅ pasas
-// - Si no -> ❌ No entras
-// 🎯 ¿Dónde actúa? El guard se ejecuta ANTES de que llegue a tu endpoint
-// 🔥 Ejemplo real
-// @UserGuard(JwtAuthGuard)
+// - Si no -> ❌ no entras
+//
+// 🎯 ¿Dónde actúa?
+// 👉 El Guard se ejecuta ANTES de que llegue a tu endpoint
+//
+// 🔥 Ejemplo real:
+//
+// @UseGuards(JwtAuthGuard)
 // @Get()
 // findAll(){
-     //return "Datos protegidos"
-//}
+//     return "Datos protegidos"
+// }
+//
 // 🧠 ¿Qué pasa aquí?
+//
 // 1.- Llega la request
 // 2.- 🛡️ El Guard se ejecuta
 // 3.- Decide:
+//
 // ✅ true -> entra al endpoint
-// ❌ false -> bloquea (error)
+// ❌ false -> bloquea la petición
+//
+// 💥 También puede lanzar un error, por ejemplo UnauthorizedException
 import { AuthGuard } from "@nestjs/passport";
- 
+
+
 // 🧩 Marcamos la clase como Injectable para que Nest pueda crearla automáticamente
 // 👉 Extendemos AuthGuard('jwt')
-// 🔥 Esto es clave: le decimos que use la estrategia  JWT que tú creaste
+//
+// 🔥 Esto es clave:
+// 👉 Le decimos que utilice la estrategia JWT que nosotros creamos
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt'){
- 
-    // 🧠 Constructor donde inyectamos Reflactor
+
+
+    // 🧠 Constructor donde inyectamos Reflector
     // 👉 Lo usaremos para saber si una ruta es pública (@Public)
     constructor(private reflector: Reflector){
-        // ⚙️ Llamamos al constructor del AuthGuard base
-        // 👉 Esto asegura que passport funcione correctamente internamente
-        
-        // 🧠 ¿Qué es passport? es una librería de autenticación para Node.js
-        // 🎯 Traducción simple: passport es un motor que se encarga de autenticar usuarios
-        // 🧩 ¿Qué significa "autenticar"? , 👉 verificar: 
-        // 🔐 ¿El token es válido? , 👤 ¿El usuario existe?, ⌛️ ¿El token no expiró?
 
-        // 🔥 ¿Cómo funciona passport?, trabaja con algo llamado 🧠 Estrategias (strategies)
-        // 🎯 Ejemplo JWT: AuthGuard('jwt')
-        // 👉 Aquí estas usando la estrategia : 🧠 "jwt"
-        // 💡 Traducción: 👉 Usa passport con la estrategia JWT para validar usuarios
+        // ⚙️ Llamamos al constructor del AuthGuard base
+        // 👉 Esto asegura que Passport funcione correctamente internamente
+        //
+        // 🧠 ¿Qué es Passport?
+        // 👉 Es una librería de autenticación para Node.js
+        //
+        // 🎯 Traducción simple:
+        // 👉 Passport es un motor que se encarga de autenticar usuarios
+        //
+        // 🧩 ¿Qué significa "autenticar"?
+        // 👉 Verificar, por ejemplo:
+        //
+        // 🔐 ¿El token es válido?
+        // ⌛️ ¿El token no expiró?
+        //
+        // 🔥 ¿Cómo funciona Passport?
+        // 👉 Trabaja con algo llamado estrategias (strategies)
+        //
+        // 🎯 Ejemplo JWT:
+        // AuthGuard('jwt')
+        //
+        // 👉 Aquí estamos utilizando la estrategia llamada "jwt"
+        // 💡 Traducción:
+        // 👉 Usa Passport con la estrategia JWT para validar la petición
         super();  
     }
- 
-    // 🛡️ Método Principal del guard, este es el corazón del guard
+
+
+    // 🛡️ Método principal del Guard, este es el corazón del Guard
     // 👉 NestJS lo ejecuta AUTOMÁTICAMENTE antes de entrar a cualquier endpoint protegido
     // 👉 Aquí decides: ¿Dejo pasar la request o la bloqueo?
-    
-    // 🧠 ¿Qué es canActive? es un método que NestJs ejecuta antes de que tu endpoint (controller) se ejecute.
-    // 👉 Es como un filtro de seguridad.
+    //
+    // 🧠 ¿Qué es canActivate?
+    // 👉 Es un método que NestJS ejecuta antes de que tu endpoint (Controller) se ejecute
+    // 👉 Es como un filtro de seguridad
+    //
     // 🚦 ¿Qué hace exactamente?
-    // 🔹 Este método debe retornar un valor booleano
-    // ✅ true -> la request pasa y llega al controller
+    //
+    // 🔹 Este método puede retornar:
+    //
+    // ✅ true -> la request pasa y llega al Controller
     // ❌ false -> la request se bloquea
-    // 💥 o puede lanzar un error -> UnauthorizedException
-
+    // 💥 También puede lanzar un error -> UnauthorizedException
+    //
     // ⭐️ context: ExecutionContext es un objeto especial de NestJS que representa todo el contexto de la ejecución,
     //   no solo la request
+    //
     // 🔥 ¿Qué contiene context?
-    // 🔹 Piensa asi: 🧠 context = una caja con TODO, dentro tiene:
-    // 📩 request, 📤 response, 🎯 handler (endpoint), 🏫 class (controller)
+    //
+    // 🔹 Piensa así:
+    // 🧠 context = una caja con TODO, dentro tiene:
+    //
+    // 📩 request
+    // 📤 response
+    // 🎯 handler (endpoint)
+    // 🏫 class (controller)
+    //
     // 🧠 Traducción simple:
+    //
     // 🔹 context -> contexto completo
     // 🔹 switchToHttp() -> "trabajamos con HTTP"
     // 🔹 getRequest() -> "dame la request"
     canActivate(context : ExecutionContext){
- 
-        // 🌎1️⃣ Revisamos si el endpoint es público (@Public)
-        
+
+
+        // 🌎 1️⃣ REVISAMOS SI EL ENDPOINT ES PÚBLICO (@Public)
+
+
         // 🧠 this.reflector:
         // 👉 Es el lector de la metadata
         // 👉 Sirve para saber si el endpoint tiene decoradores como @Public o @Roles
 
-        // 🧠 getAllAndOverridle<boolean> -> es un método de Reflactor que:
-        // 👉 Busca "metadata" llamada 'isPublic' en el método y si no está, la busca en el controller y dame la primera que encuentres.
-        
+
+        // 🧠 getAllAndOverride<boolean> -> es un método de Reflector que:
+        // 👉 Busca la metadata llamada 'isPublic'
+        // 👉 Primero la busca en el método
+        // 👉 Si no está definida ahí, también revisa el Controller
+        //
         // 🔹 Entonces:
+        //
         // 👉 Primero revisa el método o función (endpoint)
-        // 👉 Luego revisa el controller completo
-        // 👉 Si encuentra un valor, lo devuelve (true o false)
+        // 👉 Luego revisa el Controller completo
+        // 👉 Si encuentra un valor, lo devuelve
         const isPublic = this.reflector.getAllAndOverride<boolean>(
-            'isPublic', // 🔑 Nombre de la metadata que tú definiste en tu decorator @Public()
+
+            // 🔑 Nombre de la metadata que nosotros definimos en nuestro decorator @Public()
+            'isPublic',
+
             [
+
                 // 🎯 context.getHandler()
                 // 👉 Obtiene el método exacto que se ejecutará
-                // 👉 Ejemplo: login(), register(), createUser()
+                //
+                // 👉 Ejemplo:
+                // login(), register(), createUser()
+                //
                 // 💡 Traducción:
-                // 🎯 ¿Esta función específica tiene @Public?
+                // 🎯 ¿Esta función específica tiene @Public()?
                 context.getHandler(),  
 
+
                 // 🏫 context.getClass()
-                // 👉 Obtiene el controller completo
-                // 👉 Ejemplo: AuthController, UserController
+                // 👉 Obtiene el Controller completo
+                //
+                // 👉 Ejemplo:
+                // AuthController, UserController
+                //
                 // 💡 Traducción:
-                // 🏫 ¿Todo este controller es público?
+                // 🏫 ¿Todo este Controller es público?
                 context.getClass(), 
 
-                // ⭐️ Esto significa: 
-                // 🥇 Primero revisa el método (por ejemplo login) eso es context.getHandler()
-                // 🥈 Si no encuentra nada -> revisa el controller (por ejemplo AuthController) eso es getClass()
+
+                // ⭐️ Esto significa:
+                //
+                // 🥇 Primero revisa el método
+                // 👉 Por ejemplo: login()
+                //
+                // 🥈 Después revisa el Controller
+                // 👉 Por ejemplo: AuthController
             ]
         );      
- 
-        // 🟢 Si es público -> dejamos pasar SIN validar token
-        // 👉 Ejemplos tipicos: 
-        // @Public()
-        // @Post('login)
-        // login(){}
 
-        // 💡 Si isPublic = true
-        // 👉 No se ejecuta JWT
-        // 👉 No se valida token
-        // 👉 Pasa directo al endpoint
+
+        // 🟢 Si es público -> dejamos pasar SIN validar token
+        //
+        // 👉 Ejemplo típico:
+        //
+        // @Public()
+        // @Post('login')
+        // login(){}
+        //
+        // 💡 Si isPublic = true:
+        //
+        // 👉 No se ejecuta la validación JWT
+        // 👉 No se exige token
+        // 👉 Pasa directamente al endpoint
         if(isPublic){
+
             return true;
         }  
 
+
         // 🔐 Si NO es público -> ejecutamos validación JWT
-        // 👉 Aquí entra en juego: 
-        // 🧠 canActivate(context)
-        // 👉 Esto activa AuthGuard('jwt') que tú extendiste, y delega a Passport (jwt.strategy)
-
-        // 🔥 ¿Qué hace internamente esto?
-        // 1️⃣ Busca el token en el header: Authorization: Bearer <token>
-
-        // 2️⃣ Usa passport + JwtStrategy
-        // 👉 Tu JwtStrategy se encarga de validar el token
-
+        //
+        // 👉 Aquí entra en juego: super.canActivate(context)
+        //
+        // 👉 Esto activa AuthGuard('jwt') que nosotros extendimos
+        // 👉 Y delega a Passport la autenticación utilizando JwtStrategy
+        //
+        // 🔥 ¿Qué hace internamente?
+        //
+        // 1️⃣ Busca el token en el header:
+        //
+        // Authorization: Bearer <token>
+        //
+        // 2️⃣ Usa Passport + JwtStrategy
+        //
+        // 👉 Nuestra JwtStrategy se encarga de trabajar con el token
+        //
         // 3️⃣ Si el token es válido:
+        //
         // 👉 Decodifica el payload del JWT
+        //
         // 👉 Ejemplo de payload:
         /**
             {
                 sub: "123",
-                email: "admin@test.com",
-                role: "ADMINISTRATOR"
+                username: "admin",
+                roleName: "ADMINISTRATOR"
             }
          */
 
-        // 4️⃣ Luego inyecta en:
-        // 👉 request.user 🔥 (CLAVE)
-        // 👉 Aqui ya puedes usar:
-        // request.user.role
-        // request.user.email
-
+        // 4️⃣ Luego lo inyecta en:
+        //
+        // 👉 request.user 🔥
+        //
+        // 👉 Aquí ya podemos usar:
+        //
+        // request.user.sub
+        // request.user.username
+        // request.user.roleId
+        // request.user.roleName
+        // request.user.schoolId
+        //
         // 5️⃣ Si el token es inválido o no existe:
-        // ❌ Lanza automáticamente: UnauthorizedException (401)
-
+        //
+        // ❌ Lanza automáticamente:
+        // UnauthorizedException (401)
+        //
         // 💡 Importante:
-        // 👉 Tú NO manejas el error manualmente
-        // 👉 Passport lo hace por ti
+        // 👉 Nosotros NO manejamos este error manualmente aquí
+        // 👉 Passport lo hace por nosotros
         return super.canActivate(context);
     }
 
@@ -262,54 +407,90 @@ export class JwtAuthGuard extends AuthGuard('jwt'){
 }
 
 
-// 🟡 1.- 🛡️ jwt-auth-guards.ts
+// 🟡 1.- 🛡️ jwt-auth-guard.ts
 // 🔹 Guard encargado de PROTEGER rutas en la aplicación
 
+
 // 🧠 ¿Para qué sirve?
-// 👉 Decide si la request debe ser validada o no (según si es pública o protegida)
-// 👉 Si la ruta es protegida -> delega la validación del token a Passport (jwt-strategy)
+// 👉 Decide si la request debe ser validada o no según si la ruta es pública o protegida
+// 👉 Si la ruta es protegida -> delega la validación del token a Passport (JwtStrategy)
+
 
 // 🔐 Resultado de la validación:
 // 👉 Si el token es correcto -> permite el acceso
 // 👉 Si el token es inválido o no existe -> bloquea la request (401)
 
-// 🧠 ¿Cuando se ejecuta?
-// 👉 ANTES de que la request llegue al controller
+
+// 🧠 ¿Cuándo se ejecuta?
+// 👉 ANTES de que la request llegue al Controller
 // 👉 Actúa como un "filtro de seguridad"
 
+
 // 🧠 ¿Cómo funciona?
+//
 // 1️⃣ Revisa si la ruta es pública (@Public)
-// 👉 Si es pública -> NO valida token -> pasa directo
+//
+// 👉 Si es pública:
+// ❌ NO valida token
+// ✅ Pasa directamente
+
 
 // 2️⃣ Si NO es pública:
-// 👉 Llamamos a. super.canActivate(context)
+//
+// 👉 Llamamos a:
+// super.canActivate(context)
+//
 // 👉 Esto activa AuthGuard('jwt') (Passport)
-// 🧠 A partir de aqui:
-// 👉 El guard DELEGA la validación a Passport
+//
+// 🧠 A partir de aquí:
+// 👉 El Guard DELEGA la validación a Passport
+
 
 // 🔐 Passport se encarga de:
-// 1️⃣ Leer el token del header: Authorization: Bearer <token>
+//
+// 1️⃣ Leer el token del header:
+// Authorization: Bearer <token>
+//
 // 2️⃣ Ejecutar JwtStrategy
-// 3️⃣ Validar el token (firma, expiración, etc)
+//
+// 3️⃣ Validar el token:
+// 🔹 firma
+// 🔹 expiración
+// 🔹 estructura
+//
 // 4️⃣ Decodificar el payload
-// 5️⃣ Insertar el usuario en request.user 🔥
+//
+// 5️⃣ Insertar el resultado en request.user 🔥
+//
 // 6️⃣ Lanzar error 401 si el token es inválido
 
+
 // ❗️ Importante:
+//
 // 👉 JwtAuthGuard NO valida el token directamente
-// 👉 Solo "decide" si debe validarse o no
-// 👉 La validación real ocurre en JwtStrategy
+// 👉 Decide si la ruta necesita autenticación
+// 👉 Si la necesita, delega el trabajo a Passport + JwtStrategy
+
 
 // 🧠 ¿Dónde se usa?
+//
 // 👉 Se puede aplicar en:
+//
 // 🔹 Un endpoint específico -> @UseGuards(JwtAuthGuard)
-// 🔹 Un controller completo -> protege todas sus rutas
+//
+// 🔹 Un Controller completo -> protege todas sus rutas
+//
 // 🔹 Globalmente -> protege toda la aplicación
 
+
 // 🧠 ¿Qué NO hace?
+//
 // ❌ No maneja lógica de negocio
 // ❌ No modifica datos
-// ❌ Solo decide si la request puede continuar o no
+// ❌ No registra usuarios
+// ❌ Solo controla si la request puede continuar o debe pasar por autenticación
+
 
 // 🧠 FRASE CLAVE:
-// 🛡️ "El JwtAuthGuard" es el portero que valida el token antes de entrar al sistema
+//
+// 🛡️ "JwtAuthGuard es el portero que decide si una petición necesita autenticación y, si la necesita, delega la validación del JWT a Passport + JwtStrategy."

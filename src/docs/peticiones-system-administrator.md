@@ -1,17 +1,19 @@
 ✅ CREAR SYSTEM ADMINISTRATOR
 
-POST -> http://localhost:3000/api/auth/register
-POST -> https://proyecto-colegio-production.up.railway.app/api/auth/register
+POST -> http://localhost:3000/api/auth/register/system-administrator
+POST -> https://proyecto-colegio-production.up.railway.app/api/auth/register/system-administrator
+
 
 ➡️ petición:
 
+
 {
-    "email": "systemadmin22@admin.com",
-    "password": "12345678",
-    "firstName": "Marco Tony",
-    "lastName": "Barón Effio",
-    "documentType": "DNI",
-    "documentNumber": "12345672"
+  "username": "systemadmin01",
+  "password": "12345678",
+  "firstName": "Marco Antonio",
+  "lastName": "Barón Effio",
+  "documentType": "DNI",
+  "documentNumber": "74432504"
 }
 
 ⬅️ respuesta:
@@ -21,7 +23,7 @@ POST -> https://proyecto-colegio-production.up.railway.app/api/auth/register
     "message": "System Administrator registrado con éxito",
     "data": {
         "id": "7fda0179-fae5-4ffe-854b-e63981a2ded0",
-        "email": "systemadmin22@admin.com",
+        "username": "systemadmin22",
         "firstName": "Marco Tony",
         "lastName": "Barón Effio",
         "role": {

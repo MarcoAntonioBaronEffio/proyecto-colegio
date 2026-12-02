@@ -30,6 +30,7 @@ async function bootstrap() {
 
   // ⭐️ Todas las request pasaran por: 1️⃣ JWTAuthGuard y 2️⃣ RolesGuard
   app.useGlobalGuards(
+    
     // 🔐 JwtAuthGuard (PRIMERO)
     // 👉 Pregunta: ¿Quién eres?
     // 🔍 Lee metadata @Public()
@@ -114,17 +115,14 @@ async function bootstrap() {
                                              transform: true
       🔹 Es decir: JSON recibido ➡️ ValidationPipe   ➡️   Instancia de LoginDto ➡️ Se ejecuta @Transform(), @Type() ➡️ Se ejecutan las validaciones de class-validator
       */
-      // ⚠️ transform: true no convierte automáticamente los tipos primitivos (por ejemplo : "35" -> 35)
+      // ⚠️ transform: true => No convierte automáticamente los tipos primitivos (por ejemplo : "35" -> 35)
       // 🔹 Para ello puedes utilizar: 
       // @Type(() => Number) | enableImplicitConversion: true
       // 💡 enableImplicitConversion suele ser más útil en Query Params, ya que estos siempre llegan como cadenas de texto
       //.   Ejemplo: GET /students?page=1&limit=20 ⬅️ Aqui si usarías enableImplicitConvertion, porque en los Query Params todos los valores llegan como texto
       transform: true,  
 
-
-
-
-     
+ 
       // 🛡️ Conserva únicamente las propiedades que tienen decoradores de class-validator dentro del DTO
       // 👉 Las propiedades adicionales enviadas por el cliente se eliminan
       // 👉 Si una propiedad existe en el DTO pero no tiene ningún decorador de validación, también será eliminada
@@ -134,6 +132,7 @@ async function bootstrap() {
       // 🔹 Elimina propiedades que existen en el DTO pero que no tienen decoradores de class-validator
 
       // ⭐️ Ejemplo:
+
       /* export class LoginDto{
          @IsEmail()
          email!: string;
@@ -150,7 +149,6 @@ async function bootstrap() {
       export class LoginDto{
         @IsEmail()
         email!: string;
-
         
         @IsString()
         password!: string;
@@ -190,10 +188,12 @@ async function bootstrap() {
   //git commit -m "Actualización"
   // git push origin main
 
+
+
   // 🔹 Esto establece un prefijo global.
-  // Esto significa que todas las rutas de tus controladores comenzarán con /api.
-  // Ejemplo: si en tu AlumnoController tienes @Get('alumnos') , la URL real será:
-  // http://localhost:3000/api/alumnos
+  // 🔹 Esto significa que todas las rutas de tus controladores comenzarán con /api.
+  // 🔹 Ejemplo: si en tu AlumnoController tienes @Get('alumnos') , la URL real será:
+  // 🔹 http://localhost:3000/api/alumnos
   app.setGlobalPrefix('api');
 
   //🔹 Levanta el servidor por un puerto específico

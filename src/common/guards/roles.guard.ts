@@ -150,7 +150,7 @@ RolesGuard
     @Get('reports')
     getReports(){}
 
-🔹 Primero se valida el token. Después, el RolesGuard solo permite entra a: ✅ ADMINISTRATOR, ✅ TEACHE, ❌ STUDENT, ❌ GUARDIAN
+🔹 Primero se valida el token. Después, el RolesGuard solo permite entra a: ✅ ADMINISTRATOR, ✅ TEACHER, ❌ STUDENT, ❌ GUARDIAN
 
 ✨ El RolesGuard deja continuar a cualquier usuario autenticado cuando la ruta no tiene @Roles(), y cuando sí tiene @Roles(), solamente
 deja continuar a los usuarios autenticados cuyo rol esté permitido.
