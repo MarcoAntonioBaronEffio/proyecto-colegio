@@ -216,8 +216,9 @@ export class AuthController {
     // 🏫 SYSTEM_ADMINISTRATOR:
     // 👉 No pertenece a ningún colegio
     // 👉 Por eso NO necesitamos schoolId
-    @Roles(
-    RoleName.SYSTEM_ADMINISTRATOR,)
+    //@Roles(
+    //RoleName.SYSTEM_ADMINISTRATOR,)
+    @Public()
     //
     //@Public()
     @Post('register/system-administrator')
