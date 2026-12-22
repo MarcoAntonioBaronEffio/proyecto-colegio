@@ -5,6 +5,7 @@
     PrimaryGeneratedColumn,  // 🔑 Define la PK autogenerada (uuid en este caso).
     Column,  // 🧱 Define una columna normal.
     Unique,  // 🚫 ✅ Restringe duplicados a nivel de tabla.
+    Index, // 🔎 Permite definir índices en la base de datos
     CreateDateColumn, // ⏱️ Timestamp automático al crear el registro.
     UpdateDateColumn,  // 🔁 Timestamp automático al actualizar el registro.
     OneToMany, // 🔗 Define una relación 1:N entre 2 entidades.
@@ -17,16 +18,17 @@
 import { Grade } from "./grade.entity";
 import { School } from "./school.entity";
 
+// 📚 Estados disponibles para un año escoalr
 export enum SchoolYearStatus {
 
-    // 📝 Aún no empieza (planificado)
+    // 📝 Aún escolar planificado, todavía no ha comenzado.
     PLANNED = 'PLANNED',
 
-    // 🚀 Año escolar en curso
-    // ⚠️ Regla de negocio sugerida: Solo debería existir UN año escolar ACTIVE por colegio
+    // 🟢 Año escolar actualmente en curso.
+    // 🔹 Cada colegio puede tener como máximo un año activo.
     ACTIVE = 'ACTIVE',
 
-    // 🔒 Año escolar cerrado definitivamente
+    // 🔒 Año escolar finalizado
     CLOSED = 'CLOSED',
 
 
@@ -34,18 +36,63 @@ export enum SchoolYearStatus {
 
 
 
-// 🔐 RESTRICCIÓN ÚNICA COMPUESTA
-// 👉 En un sistema SaaS existen múltiples colegios
-// 👉 Por lo tanto, varios colegios pueden tener un año escolar 2026.
-// ✅ Permitido: 
-// 🔹 Colegio San Martín  -> 2026
-// 🔹 Colegio San Joaquín -> 2026
-// ❌ No permitido:
-// 🔹 Colegio San Joaquín -> 2026
-// 🔹 Colegio San Joaquín -> 2026
-// 🧠 La combinación (school + year) debe ser única
-// 🧠 Esto garantiza que un mismo colegio no tenga dos años escolares con el mismo año
+// ============================================================
+// 🔐 Restricción única compuesta
+// ============================================================
+//
+// 🔹 Evita que un mismo colegio registre dos veces el mismo año.
+// 🔹 Diferentes colegios pueden registrar el mismo año escolar.
+//
+// ✅ Colegio San Martín -> 2027
+// ✅ Colegio San Joaquín -> 2027
+// ❌ Colegio San Joaquín -> 2027 (repetido)
+//
+// 👉 La combinación de school + year debe ser única.
 @Unique('UQ_school_year',['school','year'])  
+
+
+// ============================================================
+// 🟢 Único año escolar activo por colegio
+// ============================================================
+//
+// 🔹 Utilizamos un índice único parcial para garantizar que cada colegio tenga como máximo un año escolar activo.
+//
+// 🔹 Un colegio puede tener:
+// 👉 Varios años planificados (PLANED)
+// 👉 Varios años cerrados (CLOSED)
+// 👉 Como máximo un año activo (ACTIVE)
+//
+// 🔹 Ejemplo:
+//
+// ✅ San Joaquín -> 2025 -> CLOSED
+// ✅ San Joaquín -> 2026 -> ACTIVE
+// ✅ San Joaquín -> 2027 -> PLANNED
+// ❌ San Joaquín -> 2028 -> ACTIVE
+// ✅ San Martín -> 2026 -> ACTIVE
+//
+// ⭐️ @Index: Define un índice en la base de datos
+// ⭐️ 'UQ_active_school_year_per_school': Nombre que asignamos al índice en PostgreSQL
+// ⭐️ ['school']:
+// 👉 Propiedad de la entidad que representa al colegio.
+// 👉 TypeORM utiliza su columna de relación school_id
+//
+// ⭐️ unique: true : Impide que se repita el mismo colegio dentro del índice.
+// ⭐️ where: 
+// 👉 Establece qué registros participan en el índice
+// 👉 Únicamente participan los años con estado ACTIVE
+@Index(
+    'UQ_active_school_year_per_school',
+    ['school'],
+    {
+        unique: true,
+        where: `"status" = 'ACTIVE'`
+    }
+)
+
+
+
+
+
 
 // 🧾 @Entity('school_years'):
 // - 👉 Le dice a TypeOrm que esta clase representa una tabla de la base de datos
