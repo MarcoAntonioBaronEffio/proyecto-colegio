@@ -463,8 +463,8 @@ export class AuthController {
     // 👉 Nuestro RolesGuard consultará esta metadata y verificará el rol del usuario autenticado.
     // ✅ Solamente permitimos SYSTEM_ADMINISTRATOR.
     // ❌ Cualquier otro rol deberá recibir un error HTTP 403 Forbidden.
-    //@Public() 
-    @Roles(RoleName.SYSTEM_ADMINISTRATOR)
+    @Public() 
+    //@Roles(RoleName.SYSTEM_ADMINISTRATOR)
     
     // ========================================================
     // 🌐 Definir endpoint

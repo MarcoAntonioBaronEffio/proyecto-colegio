@@ -1,15 +1,15 @@
-✅ CREAR SYSTEM ADMINISTRATOR
+👨‍💼 Rol: System Administrator:
 
-POST -> http://localhost:3000/api/auth/register/system-administrator
-POST -> https://proyecto-colegio-production.up.railway.app/api/auth/register/system-administrator
+
+✅ Crea SYSTEM ADMINISTRATOR
+
+🖥️ POST Local -> http://localhost:3000/api/auth/register/system-administrator
+☁️ POST Nube  -> https://proyecto-colegio-production.up.railway.app/api/auth/register/system-administrator
 
 
 ➡️ petición:
 
-
 {
-  "username": "systemadmin01",
-  "password": "12345678",
   "firstName": "Marco Antonio",
   "lastName": "Barón Effio",
   "documentType": "DNI",
