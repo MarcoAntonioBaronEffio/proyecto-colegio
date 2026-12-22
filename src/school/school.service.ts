@@ -392,7 +392,7 @@ export class SchoolService {
             // 👉 La letra ñ también pierde su virgulilla, convirtiéndose en n
         .replace(/[\u0300-\u036f]/g, '')
 
-        // 👉 Finalmente, convertimos todo el nombr a letras mayúsculas
+        // 👉 Finalmente, convertimos todo el nombre a letras mayúsculas
         // 🔹 "Institución Educativa San Joaquin" Se convierte en: "INSTITUCIÓN EDUCATIVA SAN JOAQUIN"
         .toUpperCase();
 

@@ -1,13 +1,13 @@
 // ✅ import: Traemos el decorador Transform desde class-transformer.
-// Transform nos permite "normalizar" valores (trim, lowerCase, etc.) ANTES de validar.
+// 🔹 Transform nos permite "normalizar" valores (trim, lowerCase, etc.) ANTES de validar.
 import { Transform } from "class-transformer";
 
 // ✅ import: Traemos validadores de class-validator
-// - IsString: valida que el valor final sea string.
-// - MaxLength / MinLength: longitudes mínimas y máximas.
-// - IsNotEmpty: exige que el campo no venga vacío.
-// - IsOptional: indica que un campo puede no ser enviado.
-// - IsUrl: valida que un valor tenga formato de URL.
+// 🔹 IsString: Valida que el valor final sea string.
+// 🔹 MaxLength / MinLength: Longitudes mínimas y máximas.
+// 🔹 IsNotEmpty: Exige que el campo no venga vacío.
+// 🔹 IsOptional: Indica que un campo puede no ser enviado.
+// 🔹 IsUrl: Valida que un valor tenga formato de URL.
 import {
     IsNotEmpty,
     IsOptional,
@@ -17,118 +17,43 @@ import {
     MinLength
 } from "class-validator";
 
-// ❌ ANTES:
-// 👉 Utilizábamos IsEmail porque el usuario se identificaba mediante correo electrónico.
-// import { IsEmail } from "class-validator";
+// ============================================================
+// 👤 CREATE USER DTO
+// ============================================================
 
-
-// 🧩 Definimos el Data Transfer Object (DTO) para crear usuarios.
+// 🔹 Este DTO contiene los datos comunes necesarios para registrar un usuario dentro del sistema escolar
+// 🔹 Su finalidad es evitar repetir propiedades y validaciones en los diferentes DTO de registro
+// 🔹 Será heredado por: 
+// 👑 CreateSystemAdministratorDto
+// 🛡️ CreateAdministratorDto
+// 👨‍🏫 CreateTeacherDto
+// 🎓 CreateStudentDto
+// 🧑‍🧑‍🧒‍🧒 CreateGuardianDto
+//
+// 🔹 No contiene username porque será generado automáticamente por el backend
+// 🔹 No contiene password porque será generada automáticamente por el backend
+// 🔹 No contiene roleId porque el backend será responsable de asignar el rol correspondiente
+// 🔹 No contiene schoolId porque no todos los usuarios pertenecen necesariamente a un colegio
+// 🔹 Por ejemplo, SYSTEM_ADMINISTRATOR no pertenece a ningún colegio en particular
+//
+// 🔐 Generación automática de credenciales
+// 👉 El cliente no será responsable de proporcionar el username ni la contraseña
+// 🔹 El username será generado mediante UsernameGenerator
+// 🔹 La contraseña será generada mediante PasswordGenerator
+// 🔹 Posteriormente, la contraseña será convertida en un hash mediante bcrypt antes de ser almacenada en la base de datos
+// 📚 De esta manera, centralizamos la generación de credenciales dentro del backend y facilitamos el registro individual y masivo de usuarios en nuestro sistema escolar
+//
+// 🧩 Definimos el Data Transfer Object (DTO) para crear usuarios
 // ✅ DTO significa Data Transfer Object
 // ✅ Esta clase representa la estructura que esperamos recibir desde el cliente cuando quiere crear un usuario
-// ✅ Nest aplicará primero class-transformer (Transform) y luego class-validator (decoradores de validación)
+// ✅ Con ValidationPipe configurado, Nest aplicará primero class-transformer (Transform) y luego class-validator ( decoradores de validación )
 export class CreateUserDto{
 
 
-    // 📌 👤 Username
-    // 👉 Nombre de usuario que será utilizado para identificar al usuario dentro del sistema.
-    // 👉 También será utilizado posteriormente para iniciar sesión junto con la contraseña.
-    //
-    // 🔹 Normaliza el valor ANTES de validar.
-    // 🔹 value es el valor que el usuario envió en el campo "username":
-    //
-    // - trim(): elimina espacios al inicio y al final.
-    // - toLowerCase(): convierte el username a minúsculas para mantener consistencia.
-    //
-    // 🔥 Ejemplo:
-    // " MARCO.ADMIN " -> "marco.admin"
-    @Transform(({value}) => 
-        typeof value === 'string' // Verifica el tipo de dato, protege contra null, undefined, números, booleanos, objetos
-            ? value.trim().toLowerCase() // Si es true, lo convertimos a minúsculas y quitamos los espacios
-            : value // Si es false, devuelve el valor sin modificarlo
-    )
+    // ============================================================
+    // 👤 First Name (nombres)
+    // ============================================================
 
-    // ✅ Asegura que el campo esté presente y no sea cadena vacía.
-    @IsNotEmpty({
-        message: 'El nombre de usuario es obligatorio'
-    })
-
-    // ✅ Valida que username sea un texto.
-    @IsString({
-        message: 'El nombre de usuario debe ser un texto'
-    })
-
-    // ✅ Longitud mínima del username.
-    @MinLength(4, {
-        message: 'El nombre de usuario debe tener al menos 4 caracteres'
-    })
-
-    // ✅ Longitud máxima del username.
-    @MaxLength(30, {
-        message: 'El nombre de usuario no puede superar 30 caracteres'
-    })
-
-    // ✅ Tipo esperado: string.
-    username!: string;
-
-
-    // ❌ ANTES:
-    // 📌 📧 Email
-    //
-    // @Transform(({value}) => 
-    //     typeof value === 'string'
-    //         ? value.trim().toLowerCase()
-    //         : value
-    // )
-    //
-    // @IsNotEmpty({
-    //     message: 'El email es obligatorio'
-    // })
-    //
-    // @IsEmail(
-    //     {require_tld: true},
-    //     {message: 'El email no tiene un formato válido'}
-    // )
-    //
-    // @IsString({
-    //     message : 'El email debe ser un texto'
-    // })
-    //
-    // @MaxLength(150, {
-    //     message: 'El email no puede superar 150 caracteres'
-    // })
-    //
-    // email! : string;
-    
-
-    // 📌 🔐 password -> Este campo recibirá la contraseña en texto plano (no el hash)
-    // 👉 El hash se generará dentro del servicio usando bcrypt.
-
-    // ✅ Asegura presencia (si viene '', null o undefined, falla)
-    @IsNotEmpty({
-        message: 'La contraseña es obligatoria'
-    })
-
-    // ✅ Debe ser un string
-    @IsString({
-        message: 'La contraseña debe ser un texto'
-    })
-
-    // ✅ Requiere al menos 8 caracteres
-    @MinLength(8, {
-        message: 'La contraseña debe tener al menos 8 caracteres'
-    })
-
-    // ✅ Límite máximo de 20 caracteres
-    @MaxLength(20, {
-        message: 'La contraseña no debe superar los 20 caracteres'
-    })
-
-    // ✅ Tipo esperado: string.
-    password!: string;
-
-
-
-    // 📌 👤 First Name (nombres)
     // 🔄 Normalizamos quitando espacios sobrantes alrededor.
     @Transform(({value}) => 
         typeof value === 'string' 
@@ -162,7 +87,9 @@ export class CreateUserDto{
 
 
 
-    // 📌 👤 Last Name (apellidos)
+    // ============================================================
+    // 👤 Last Name (apellidos)
+    // ============================================================
 
     // 🔄 Normalizamos quitando espacios sobrantes
     @Transform(({value}) =>
@@ -194,8 +121,9 @@ export class CreateUserDto{
     lastName! : string;
 
 
-
-    // 📌 📱 Phone (opcional)
+    // ============================================================
+    // 📱 Phone (opcional)
+    // ============================================================
 
     // ✅ Indica que este campo es opcional:
     // 👉 Si no viene, NO valida el resto de decoradores.
@@ -220,9 +148,9 @@ export class CreateUserDto{
 
     phone ?: string;
 
-
-
-    // 📌 🖼️ Avatar URL (opcional)
+    // ============================================================
+    //  🖼️ Avatar URL (opcional)
+    // ============================================================
 
     // ✅ Opcional
     @IsOptional()

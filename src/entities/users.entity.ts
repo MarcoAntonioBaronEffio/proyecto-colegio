@@ -78,27 +78,17 @@ export class User {
     // 🔹 Si existe una coincidencia, el Service deberá generar otro
     // 🔹 El username generado se guardará en esta propiedad
     //
-    // 👑 EXCEPCIÓN:
-    // 👉 SYSTEM_ADMINISTRATOR no pertenece a ningún colegio
-    // 👉 Su username podrá asignarse manualmente
+    // 👑 SYSTEM_ADMINISTRATOR:
+    // 🔹 No pertenece a ningún colegio
+    // 🔹 Su username también será generado automáticamente por el backend
+    // 🔹 Utilizará un prefijo reservado para los administradores del sistema
+    // 📝 Ejemplo: SYS_213132
     @Column({
         type : 'varchar',
         length : 30,
         unique : true
     })
     username! : string; // 👤 Nombre de usuario
-
-
-    // ❌ ANTES:
-    //
-    // 🔹 @Column() -> Define una columna de la tabla.
-    // - type: 'varchar' -> tipo de texto variable.
-    // - length: 150 -> Máximo 150 caracteres.
-    // ⚠️ Se usaba para almacenar el correo electrónico del usuario.
-    //
-    // @Column({type : 'varchar', length : 150, unique : true})
-    // email! : string; // Propiedad 'email'.
-
 
 
     // 🔹 Column() -> Define la columna "firstName".
@@ -126,7 +116,9 @@ export class User {
     // 🔹 @Column() -> Define una columna para guardar el HASH de la contraseña.
     // ⚠️ Nunca se almacena la contraseña en texto plano.
     // 🔹 Se recomienda hashing con bcrypt u otro algoritmo seguro.
-    // 🔹 select : false -> Ocultará este campo por defecto en las respuestas JSON
+    // 🔹 select : false indica que TypeORM no incluirá esta columna automáticamente en las consultas
+    // ⚠️ Esto no garantiza que passwordHash sea eliminado de los objetos que retornamos después de un save()
+    // 🔐 Debemos asegurarnos de no incluir el hash en las respuestas HTTP enviadas al cliente
     @Column({
         type: 'varchar',
         length: 200,
