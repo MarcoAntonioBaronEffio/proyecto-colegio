@@ -93,21 +93,6 @@ export class Student {
     documentNumber! : string;
 
 
-
-    // 🎓 Código interno del estudiante
-    // 👉 Ejemplo: 25001A, 25002A
-    // 🧠 Este código pertenece al colegio, independientemente del documento del alumno
-    @Column({
-        // 🔤 Texto variable
-        type : 'varchar', 
-        // 🔢 Longitud máxima
-        length : 20, 
-        // 🔒 No se permiten códigos repetidos
-        unique : true,
-        // Se genera después del primer save() usando el UUID
-        nullable: true})
-    // 🎓 Código único del estudiante
-    studentCode! : string;
  
     // 📅 @CreateDateColumn()
     // 👉 TypeORM asigna automáticamente la fecha y hora de creación

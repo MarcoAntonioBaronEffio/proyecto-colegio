@@ -14,8 +14,9 @@ import { DocumentType } from "src/common/enums/document-type.enum";
 )
 
 
-// 🏫 Entidad que representa a los administradores del sistema
-// 👉 Cada administrador está asociado a un usuario (User)
+// 🏫 Entidad que representa a los administradores de los colegios
+// 👉 Cada administrador está asociado a un único usuario (User)
+// 👉 El colegio al que pertenece se obtiene mediante su User asociado
 // 👉 Aquí almacenamos información específica del administrador
 @Entity({name:'administrators'})
 export class Administrator {
@@ -65,24 +66,6 @@ export class Administrator {
         nullable : false
     })
     documentNumber! : string;
-
-
-
-
-    // 🏢 Código interno del administrador
-    // 👉 Ejemplo: ADM-001, ADM-002, ADM-003
-    // 🔒 unique: true
-    // 👉 No puede repetirse entre administradores
-    @Column({
-        type: 'varchar', 
-        length: 30, 
-        unique: true,
-        // Se genera después del primer save() usando el UUID
-        nullable: true})
-    administratorCode!: string;
-
-
-
 
 
     // 📅 Fecha de creación del registro

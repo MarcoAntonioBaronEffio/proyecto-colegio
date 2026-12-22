@@ -1,7 +1,7 @@
 👨‍💼 Rol: System Administrator:
 
 
-✅ Crea SYSTEM ADMINISTRATOR
+✅ 1.- Registrar administrador del sistema
 
 🖥️ POST Local -> http://localhost:3000/api/auth/register/system-administrator
 ☁️ POST Nube  -> https://proyecto-colegio-production.up.railway.app/api/auth/register/system-administrator
@@ -22,18 +22,24 @@
     "success": true,
     "message": "System Administrator registrado con éxito",
     "data": {
-        "id": "7fda0179-fae5-4ffe-854b-e63981a2ded0",
-        "username": "systemadmin22",
-        "firstName": "Marco Tony",
-        "lastName": "Barón Effio",
-        "role": {
-            "id": "7e9ae337-1fca-4b6a-8ed5-30ee50a41c26"
+        "user": {
+            "id": "ff0f6a59-bc2b-4e24-8506-f840b650744b",
+            "username": "SYS-533899",
+            "firstName": "Marco Antonio",
+            "lastName": "Barón Effio",
+            "role": {
+                "id": "7ad9800f-f5f4-42af-ae74-59beea6bcfea"
+            },
+            "phone": null,
+            "address": null,
+            "avatarUrl": null,
+            "status": "ACTIVE",
+            "createdAt": "2026-12-22T07:28:32.091Z",
+            "updatedAt": "2026-12-22T07:28:32.091Z"
         },
-        "phone": null,
-        "address": null,
-        "avatarUrl": null,
-        "status": "ACTIVE",
-        "createdAt": "2026-08-30T22:47:01.145Z",
-        "updatedAt": "2026-08-30T22:47:01.145Z"
+        "credentials": {
+            "username": "SYS-533899",
+            "password": "U8666U"
+        }
     }
 }

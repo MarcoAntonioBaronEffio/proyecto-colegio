@@ -87,18 +87,6 @@ export class Teacher{
     })
     documentNumber!: string;
 
-    // 🏷️ Código interno del docente
-    // 👉 Puede usarse como: DOC-001, DOC-002, DOC-003
-    // 🔹 unique: true
-    // 👉 No puede existir códigos repetidos
-    @Column({
-        type: 'varchar', 
-        length: 30, 
-        unique: true,
-        // Se genera después del primer save() usando el UUID 
-        nullable: true})
-    // 🏷️ Código interno asignado por la institución
-    teacherCode!: string;
 
     // 🎓 Título profesional del docente
     // 👉 Ejemplos: Licenciado en educación, Ingeniero de Sistemas, Licenciado en Matemáticas

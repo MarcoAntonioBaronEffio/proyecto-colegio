@@ -88,21 +88,6 @@ export class SystemAdministrator{
     })
     documentNumber!: string;
 
-
-    // 🏢 Código interno del superadministrador
-    // 🔹 Ejemplo: SYS-001, SYS-002, SYS-003
-    // 🔒 unique : true
-    // 👉 No puede repetirse entre superadministradores
-    // ⚠️ nullable: true
-    // 👉 Puede generarse después del primer "save"
-    @Column({
-        type: 'varchar',
-        length: 30, 
-        unique: true,
-        nullable: true
-    })
-    systemAdminCode! : string;
-
     // 📅 Fecha de última actualización
     // 👉 Se genera automáticamente cuando se inserta el superadministrador en la base de datos
     @CreateDateColumn()

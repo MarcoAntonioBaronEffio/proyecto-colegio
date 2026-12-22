@@ -94,16 +94,6 @@ export class Guardian{
     // 👨‍👩‍👦 Tipo de relación con el alumno
     // relationship!: GuardianRelationship;
 
-    // 🧑‍🧑‍🧒‍🧒 Código interno del apoderado
-    // 👉 Ejemplo: GUA-001, GUA-002, GUA-003
-    @Column({
-        type: 'varchar',
-        length: 30,
-        unique : true,
-        // Se genera después del primer save() usando el UUID
-        nullable: true
-    })
-    guardianCode!: string;
 
 
     // ====================================================
