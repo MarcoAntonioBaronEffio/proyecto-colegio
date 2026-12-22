@@ -25,25 +25,6 @@ export class CreateSchoolDto{
     name! : string;
 
 
-    // 🔑 Código interno del colegio
-    // 👉 Elimina espacios y convierte el código a MAYÚSCULAS para mantener un formato uniforme en toda la aplicación
-    @Transform(( { value }) => typeof value === 'string' ? value.trim().toUpperCase() : value )
-    // 👉 El código es obligatorio
-    @IsNotEmpty({ message: 'El código es obligatorio' })
-    // 👉 Debe ser una cadena de texto
-    @IsString()
-    // 👉 Máximo de 50 caracteres
-    @MaxLength(50,{
-        message: 'El código no puede superar los 50 caracteres'
-    })
-    // 👉 Solo permite letras mayúsculas, números, guiones y guiones bajos
-    // 👉 Ejemplos válidos: SANJOAQUIN, SAN_JOAQUIN, SAN-JOAQUIN
-    @Matches(/^[A-Z0-9_-]+$/,{
-        message: 'El código solo puede contener letras mayúsculas, números , guiones,  guines bajos'
-    })
-    code!: string;
-
-
     // 🧾 RUC del colegio
     // 👉 Es opcional; algunos colegios podrían registrarse sin este dato
     // 👉 Elimina espacios y convierte cadenas vacías en undefined

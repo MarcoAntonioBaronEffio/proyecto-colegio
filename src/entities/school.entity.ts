@@ -140,20 +140,7 @@ export class School {
         nullable: false}) // 🏫 Nombre obligatorio
     name! : string;  
 
-
-    // 🔑 Código interno único del colegio
-    // 🔹 Se utiliza para identificar rápidamente la institución
-    // 🔹 Debe ser único dentro del sistema
-    // 🔹 Ejemplo: SANJOAQUIN, JAVIERHERAUD
-    // 👉 La normalización y validación del formato se realizan en el DTO
-    @Column({
-        type: 'varchar', 
-        length: 50, 
-        nullable: false, 
-        unique: true}) // 🧩 Código único
-    code! : string; // 🧩 Código interno (Ej: "JAVIERHERAUD", "IEJAVIERHERAUD")
-
-
+    
     // 🧾 RUC del colegio
     // 🔹 Opcional porque algunas instituciones podrían registrarse sin este dato
     // 👉 Cuando existe, no puede repetirse

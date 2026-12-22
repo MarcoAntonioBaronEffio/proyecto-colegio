@@ -35,80 +35,19 @@ export class SchoolService {
     ){}
 
     // 🏫 Crear un nuevo colegio
-    // 📥 Recibe la información validada desde CreateSchoolDto
-    // 📤 Devuelve el colegio recién registrado
+    // 🔹 Recibe los datos previamente validados mediante CreateSchoolDto
+    // 🔹 Retorna el colegio registrado en la base de datos
     async create(
         dto: CreateSchoolDto,
     ) : Promise<School>{
 
         try{
 
-            // 🔍 VALIDAR CÓDIGO ÚNICO
-
-            // 👉 Antes de registrar un colegio, debemos verificar que su código no esté siendo utilizado por otro colegio
-            // 👉 Cada colegio debe tener un código único en el sistema
-            //
-            // ⭐️ await:
-            // 👉 Espera a que termine la consulta a PostgreSQL antes de continuar ejecutando el código
-            //
-            // ⭐️ this.repo:
-            // 👉 Es el repositorio de la entidad School
-            // 👉 Nos permite consultar los colegios guardados en la base de datos
-            //
-            // ⭐️ findOne():
-            // 👉 Busca un solo colegio que cumpla la condición
-            // 👉 Si encuentra uno devuelve el colegio
-            // 👉 Si no encuentra ninguno, devuelve null
-            //
-            // ⭐️ where:
-            // 👉 Indica la condición que debe cumplir la búsqueda
-            //
-            // ⭐️ code: dto.code
-            // 👉 code(izquierda) : propiedad de la entidad School
-            // 👉 dto.code (derecha) : código recibido desde el cliente
-            // 👉 Compara ambos valores para buscar una coincidencia
-            //
-            // ⭐️ existingByCode:
-            // 👉 Variable donde guardamos el resultado de la búsqueda
-            // 👉 Si contiene un colegio, significa que el código ya existe
-            // 👉 Si contiene null, significa que no se encontró un colegio registrado con ese código
-            const existingByCode = await this.repo.findOne({
-            where:{
-                    code : dto.code
-                }
-            });
-
-            // 🚫 No permitimos registrar dos colegios con el mismo código
-            // 🔹 Utilizamos el resultado de la búsqueda anterior (existingByCode)
-            //
-            // 🔹 if (existingByCode)
-            // 🔹 Verificamos si encontramos un colegio con ese código
-            // 🔹 Si existingByCode contiene un colegio, entra al if
-            // 🔹 Si existingByCode es null, no entra al if y continúa con el
-            //    registro del nuevo colegio
-            //
-            // ⭐️ throw:
-            // 👉 Sirve para lanzar una excepción (error)
-            // 👉 Detiene la ejecución normal del método
-            // 👉 Evita que el registro continúe cuando el código ya existe
-            //
-            // ⭐️ ConflictException
-            // 👉 Es una excepción proporcionada por NestJS
-            // 👉 Devuelve una respuesta HTTP 409 (Conflict)
-            // 👉 Se utiliza cuando existe un conflicto con los datos, como intentar registrar un código que ya está ocupado
-            //
-            // ⭐️ ${dto.code}
-            // 👉 Permite insertar el códido recibido dentro del mensaje
-            // 👉 Se utiliza dentro de las comillas invertidas (` `).
-            // 👉 Ejemplo: Si dto.code = "SJ0001", el mensaje será:
-            //   "Ya existe un colegio con el código SJ001"
-            if(existingByCode){
-                throw new ConflictException(
-                    `Ya existe un colegio con el código ${dto.code}`
-                );
-            }
-
-            // 🔍 VALIDAR NOMBRE ÚNICO
+            // ============================================================
+            // 🔍 Validar nombre único
+            // ============================================================
+            // 
+            // 🔹 Buscamos si existe un colegio con el mismo nombre.
             // 👉 Antes de registrar un colegio, verificamos que no exista otro con el mismo nombre
             // 👉 Esto evita registrar colegios con nombres repetidos
             //
@@ -142,6 +81,8 @@ export class SchoolService {
                 },
             });
 
+            // 🔹 Si encontramos una coincidencia, interrumpimos el registro
+            // 👉 ConflictException devuelve un error HTTP 409
             // 🚫 Evitamos registrar dos colegios con el mismo nombre
             if(existingByName){
                 throw new ConflictException(
@@ -149,18 +90,21 @@ export class SchoolService {
                 );
             }
 
-            // 3️⃣ VALIDAR RUC DUPLICADO
-
-            // 🔍 Solo registramos esta validación si el cliente envió un RUC
-            // 👉 El RUC es un dato opcional
+            // ============================================================
+            // 3️⃣ Validar RUC único
+            // ============================================================
+            //
+            // 🔹 El RUC es opcional, por lo que únicamente realizamos la consulta cuando el cliente proporciona este dato.
             if(dto.ruc){
+
+                // 🔹 Buscamos un colegio con el mismo RUC.
                 const existingByRuc = await this.repo.findOne({
                     where:{
                         ruc: dto.ruc,
                     },
                 });
 
-                // 🚫 El RUC debe permanecer únicamente a un colegio
+                // 🚫 Evitamos registrar dos colegios con el mismo RUC.
                 if(existingByRuc){
                     throw new ConflictException( 
                         `El RUC ${dto.ruc} ya está registrado`,
@@ -168,7 +112,10 @@ export class SchoolService {
                 }
             }
 
-            // 🏗️ CREAR ENTIDAD
+            // ============================================================
+            // 🏗️ Crear la entidad School
+            // ============================================================
+            //
             // 👉 Después de validar los datos que envió el cliente, preparamos el nuevo colegio para registrarlo
             //
             // ⭐️ this.repo.create():
@@ -178,10 +125,10 @@ export class SchoolService {
             // 👉 IMPORTANTE: Solo crea el objeto en memoria
             // 👉 Todavía NO guarda nada en PostgreSQL
             //
-            // ⭐️ ...dto:
+            // ⭐️ ...dto (Spread Operator):
             // 👉 Los tres puntos (...) se llaman operador spread
             // 👉 Permiten copiar las propiedades del DTO al objeto
-            // 👉 Por ejemplo, si dto contiene name, code ... esas propiedades se utilizarán para crear la entidad
+            // 👉 Por ejemplo, si dto contiene name, ruc y address, esas propiedades se utilizarán para crear la entidad.
             //
             // ⭐️ const school:
             // 👉 Variable que contiene la nueva instancia de School
@@ -192,8 +139,11 @@ export class SchoolService {
                 ...dto,
             });
 
-            // 💳 CONFIGURACIÓN INICIAL DEL SAAS
-            // 👉 El colegio comenzará en la etapa de implementación (SETUP)
+            // ============================================================
+            // ⚙️ Configurar el estado inicial del colegio
+            // ============================================================
+            //  
+            // 🔹 Todo colegio comenzará en la etapa de implementación (SETUP)
             // 👉 Podemos configurar usuarios, grados y aulas, y capacitar al personal
             // 👉 Este tiempo NO consume el mes gratuito
             //
@@ -221,19 +171,26 @@ export class SchoolService {
             // 👉 Todavía no existe una mensualidad pendiente ni periodo de gracia
             school.gracePeriodEndsAt = null;
 
-            // 👤 GENERACIÓN AUTOMÁTICA DEL PREFIJO DEL COLEGIO
-            // 👉 usernamePrefix $es obligatorio y único en la entidad School
+            // ============================================================
+            // 🏷️ Generar prefijo único para los usuarios
+            // ============================================================
+            //
+            // 🔹 Generamos automáticamente un prefijo utilizando el nombre de la institución educativa.
+            // 👉 usernamePrefix es obligatorio y único en la entidad School
             // 👉 El frontend envía el nombre del colegio; NestJS genera el prefijo
             // 👉 Ejemplos: San Joaquin -> SJ; Javier Heraud -> JH
             // 👉 Si SJ está ocupado, intentamos SJ1, SJ2, etc
             // 👉 Esto prepara los usernames: SJ-213132 , JH-621902, etc
             school.usernamePrefix = await this.generateUniqueUserNamePrefix(dto.name);
 
-            // 💾 GUARDAR EN BASE DE DATOS
+            // ============================================================
+            // 💾 Guardar el colegio en la base de datos
+            // ============================================================
             //
-            // 💾 Guardamos el colegio en la base de datos
             // 👉 save() ejecuta el INSERT si la entidad es nueva
             // 👉 Si la entidad ya existiera (con un uid válido), realizaría un UPDATE
+            // 👉 Retornamos el colegio registrado con su UUID y fechas de creación y actualización generadas automáticamente.
+            // 👉 Utilizamos return await para que cualquier error durante el guardado pueda ser capturado por nuestro catch.
             return await this.repo.save(
                 // 🏫 Colegio creado previamente con los datos del DTO
                 // 👉 Será almacenado como un nuevo registro en la tabla schools
@@ -243,12 +200,12 @@ export class SchoolService {
         }catch(error){
 
                 // =========================================================
-                // ⚠️ ERRORES DE NEGOCIO (NUESTRA PROPIAS VALIDACIONES)
+                // ⚠️ ERRORES DE NEGOCIO (NUESTRAS PROPIAS VALIDACIONES)
                 // =========================================================
                 
                 // 👉 Cuando ejecutamos el código dentro del try, nosotros mismos podemos lanzar excepciones si alguna validación no se cumple
-                // 👉 Por ejemplo, si antes de registrar el colegio verificamos que su código ya existe en la base de datos, podemos lanzar:
-                //    throw new ConflictException('El código del colegio ya existe');
+                // 👉 Por ejemplo, si el nombre del colegio ya existe, podemos lanzar:
+                //    throw new ConflictException('El nombre del colegio ya existe');
                 // 👉 Al lanzar esa excepción dentro del try, la ejecución se detiene inmediatamente y el error llega a este catch
             if(
                 error instanceof ConflictException ||
@@ -301,11 +258,7 @@ export class SchoolService {
                 // 👉 Comprobamos si PostgreSQL nos está indicando que se intentó guardar un dato que ya existe
                 if(postgresCode === '23505'){
 
-                    // 👉 Imagina que tenemos esta restricción en nuestra entidad School
-                    // @Column({ unique:true })
-                    // code: string;
-                    // 👉 Ya existe un colegio con el código SAN-JOAQUIN
-                    // 👉 Si intentamos guardar otro colegio con ese mismo código, PostgreSQL rechazará el registro y devolverá el error 23505
+                    // 👉 Si intentamos registrar dos colegios con el mismo RUC, PostgreSQL rechazará el duplicado y devolverá el error 23505.
                     // 👉 Esto también puede ocurrir cuando dos personas intentan registrar simultáneamente colegios con el mismo dato único
                     // 👉 En lugar de enviar al cliente el error técnico de PostgreSQL, nosotros lo convertimos en un excepción más clara y fácil de entender
                     throw new ConflictException(
@@ -1251,7 +1204,7 @@ export class SchoolService {
                 // 🆔 id : identificador del colegio
                 // 🏫 name: nombre del colegio
                 //
-                // ✅ Esto evita recuperar información innecesaria, como códigos, prefijos y otros datos del colegio
+                // ✅ Esto evita recuperar información innecesaria, como el RUC, la dirección, el teléfono y otros datos del colegio.
                 select: {
                     id : true,
                     name : true,
