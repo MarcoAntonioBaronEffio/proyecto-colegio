@@ -4,7 +4,6 @@ import { RoleName } from 'src/entities/users.entity';
 import { CreateSchoolDto } from './dto/create-school.dto';
 import { ApiResponse } from 'src/common/interfaces/api-response.interface';
 import { School } from 'src/entities/school.entity';
-import { RolesGuard } from 'src/common/guards/roles.guard';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { SchoolForAdministratorRegistrationResponse } from './response/school-for-administrator-registration.response';
 
@@ -69,8 +68,8 @@ export class SchoolController {
 
     // 📋 Obtener colegios para registrar un administrador
     // 📍 Endpoint: GET /schools/administrator-registration
-    // 📥 Devuelve únicamente el ID y nombre de los colegios registrados
-    // 👉 Esta información será utilizada para seleccionar el colegio disponibles y permitir seleccionar uno al momento de registrar un nuevo administrador.
+    // 📥 Devuelve únicamente el ID y nombre de cada colegio registrado.
+    // 👉 Esta información permite seleccionar el colegio al que pertenecerá el nuevo administrador durante su registro.
     @Get('administrator-registration')
     async findSchoolsForAdministratorRegistration() 
         : Promise<ApiResponse<SchoolForAdministratorRegistrationResponse[]>>{
@@ -115,8 +114,8 @@ export class SchoolController {
             // 📌 Cada elemento cumple con la estructura definida en: 
             // 👉 SchoolForAdministratorRegistrationResponse
             //
-            // 📌 Si no existen colegios registrador:
-            // 👉 dara contendrá un arreglo vacío [].
+            // 📌 Si no existen colegios registrados:
+            // 👉 data contendrá un arreglo vacío [].
             data : schools,
         }
 

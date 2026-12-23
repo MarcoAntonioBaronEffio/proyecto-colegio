@@ -4,7 +4,7 @@ import { Transform } from "class-transformer";
 
 // ✅ import: Traemos validadores de class-validator
 // 🔹 IsString: Valida que el valor final sea string.
-// 🔹 MaxLength / MinLength: Longitudes mínimas y máximas.
+// 🔹 MaxLength: Establece la longitud máxima permitida.
 // 🔹 IsNotEmpty: Exige que el campo no venga vacío.
 // 🔹 IsOptional: Indica que un campo puede no ser enviado.
 // 🔹 IsUrl: Valida que un valor tenga formato de URL.
@@ -13,35 +13,40 @@ import {
     IsOptional,
     IsString,
     IsUrl,
-    MaxLength,
-    MinLength
+    MaxLength
 } from "class-validator";
 
 // ============================================================
 // 👤 CREATE USER DTO
 // ============================================================
 
-// 🔹 Este DTO contiene los datos comunes necesarios para registrar un usuario dentro del sistema escolar
-// 🔹 Su finalidad es evitar repetir propiedades y validaciones en los diferentes DTO de registro
-// 🔹 Será heredado por: 
+// 🔹 Este DTO contiene los datos comunes necesarios para registrar un usuario dentro del sistema escolar.
+// 🔹 Su finalidad es evitar repetir propiedades y validaciones en los diferentes DTO de registro.
+//
+// ============================================================
+// 🧬 Herencia
+// ============================================================
+//
+// 🔹 Este DTO será heredado por:
+//
 // 👑 CreateSystemAdministratorDto
 // 🛡️ CreateAdministratorDto
 // 👨‍🏫 CreateTeacherDto
 // 🎓 CreateStudentDto
 // 🧑‍🧑‍🧒‍🧒 CreateGuardianDto
 //
-// 🔹 No contiene username porque será generado automáticamente por el backend
-// 🔹 No contiene password porque será generada automáticamente por el backend
-// 🔹 No contiene roleId porque el backend será responsable de asignar el rol correspondiente
-// 🔹 No contiene schoolId porque no todos los usuarios pertenecen necesariamente a un colegio
-// 🔹 Por ejemplo, SYSTEM_ADMINISTRATOR no pertenece a ningún colegio en particular
+// ============================================================
+// 🔐 Propiedades determinadas por el backend
+// ============================================================
 //
-// 🔐 Generación automática de credenciales
-// 👉 El cliente no será responsable de proporcionar el username ni la contraseña
-// 🔹 El username será generado mediante UsernameGenerator
-// 🔹 La contraseña será generada mediante PasswordGenerator
-// 🔹 Posteriormente, la contraseña será convertida en un hash mediante bcrypt antes de ser almacenada en la base de datos
-// 📚 De esta manera, centralizamos la generación de credenciales dentro del backend y facilitamos el registro individual y masivo de usuarios en nuestro sistema escolar
+// 🔹 username: Generado automáticamente mediante UsernameGenerator.
+// 🔹 password: Generada automáticamente mediante PasswordGenerator.
+// 🔹 roleId  : Determinado según el tipo de usuario que se registre.
+// 
+// 🔹 schoolId no pertenece a este DTO porque no todos los usuarios pertenecen necesariamente a un colegio.
+// 👉 Por ejemplo, SYSTEM_ADMINISTRATOR no pertenece a ningún colegio.
+// 🔐 La contraseña será convertida en un hash mediante bcrypt antes de ser almacenada en nuestra base de datos.
+// 📚 De esta manera, centralizamos la generación de credenciales y facilitamos el registro individual y masivo de usuarios.
 //
 // 🧩 Definimos el Data Transfer Object (DTO) para crear usuarios
 // ✅ DTO significa Data Transfer Object
@@ -51,133 +56,117 @@ export class CreateUserDto{
 
 
     // ============================================================
-    // 👤 First Name (nombres)
+    // 👤 Nombres
     // ============================================================
-
-    // 🔄 Normalizamos quitando espacios sobrantes alrededor.
+    //
+    // 🔄 Eliminamos los espacios innecesarios al inicio y al final.
+    // 📌 Ejemplo: "  Carlos Alberto " → "Carlos Alberto" 
     @Transform(({value}) => 
         typeof value === 'string' 
             ? value.trim()
             : value
     )
-
-    // ✅ Exigimos presencia y que no sea cadena vacía
+    // 🔹 Los nombres son obligatorios
+    // 🔹 Gracias a trim(), tampoco permitimos únicamente espacios.
     @IsNotEmpty({
         message: 'El nombre es obligatorio'
     })
-
-    // ✅ Exigimos que sea string. Si llega número/objeto/array, fallará.
+    // 🔹 Verificamos que el valor recibido sea texto.
     @IsString({
         message: 'El nombre debe ser un texto'
     })
-
-    // ✅ Mínimo 1 caracter.
-    // 👉 Combinado con trim(), evita cadenas vacías o que solamente tengan espacios.
-    @MinLength(1, {
-        message: 'El nombre debe tener al menos 1 caracter'
-    })
-
-    // ✅ Máximo 80 caracteres para mantener datos razonables.
+    // 🔹 Establecemos una longitud máxima de 80 caracteres.
     @MaxLength(80, {
         message: 'El nombre no puede superar 80 caracteres'
     })
-
-    // ✅ Tipo esperado
-    firstName! : string;
+    firstName!: string;
 
 
 
     // ============================================================
-    // 👤 Last Name (apellidos)
+    // 👤 Apellidos
     // ============================================================
-
-    // 🔄 Normalizamos quitando espacios sobrantes
+    //
+    // 🔄 Eliminamos los espacios innecesarios al inicio y al final.
+    // 📌 Ejemplo: "   Pérez García " → "Pérez García"
     @Transform(({value}) =>
         typeof value === 'string'
             ? value.trim()
             : value
     )
-
-    // ✅ Obligatorio
+    // 🔹 Los apellidos son obligatorios
     @IsNotEmpty({
         message : 'El apellido es obligatorio'
     })
-
-    // ✅ Texto
+    // 🔹 Verificamos que el valor recibido sea texto.
     @IsString({
         message : 'El apellido debe ser un texto'
-    })
-
-    // ✅ Mínimo un caracter
-    @MinLength(1, {
-        message : 'El apellido debe tener al menos 1 caracter'
-    })
-
-    // ✅ Máximo 80 caracteres, debe respetar la Entity
+    })  
+    // 🔹 Establecemos una longitud máxima de 80 caracteres.
     @MaxLength(80, {
         message: 'El apellido no puede superar 80 caracteres'
     })
 
-    lastName! : string;
+    lastName!: string;
 
 
     // ============================================================
-    // 📱 Phone (opcional)
+    // 📱 Teléfono (opcional)
     // ============================================================
-
-    // ✅ Indica que este campo es opcional:
-    // 👉 Si no viene, NO valida el resto de decoradores.
+    //
+    // 🔹 Permite omitir esta propiedad durante el registro.
+    // 🔹 Si el valor es null o undefined, se omiten las validaciones.
     @IsOptional()
-
-    // 🔄 Normalizamos eliminando espacios al inicio y al final
+    // 🔄 Eliminamos los espacios innecesarios al inicio y al final.
+    // 🔹 Si el texto queda vacío, lo convertimos en undefined.
+    // 
+    // 📌 Ejemplos:
+    // "  987654321 " → "987654321"
+    // "            " → undefined
+    // ""             → undefined
     @Transform(({value}) => 
         typeof value === 'string' 
-            ? value.trim()
+            ? value.trim() || undefined
             : value
     )
-
-    // ✅ Texto
+    // 🔹 El teléfono debe recibirse como texto.
+    // 🔹 Permitimos conservar prefijos internacionales y ceros iniciales.
     @IsString({
         message : 'El teléfono debe ser un texto'
     })
-
-    // ✅ Respeta el Entity: phone varchar(20)
+    // 🔹 Respetamos la longitud definida en la entidad User.
     @MaxLength(20, {
         message : 'El teléfono no puede superar 20 caracteres'
     })
-
-    phone ?: string;
+    phone?: string;
 
     // ============================================================
-    //  🖼️ Avatar URL (opcional)
+    //  🖼️ URL de la imagen de perfil (opcional)
     // ============================================================
-
-    // ✅ Opcional
+    //
+    // 🔹 El usuario puede registrarse sin una imagen de perfil.
     @IsOptional()
-
-    // 🔄 Normalizamos 
+    // 🔄 Eliminamos los espacios innecesarios.
+    // 🔹 Si recibimos una cadena vacía, la convertimos en undefined para evitar que sea procesada como una URL inválida.
     @Transform(({value}) => 
         typeof value === 'string'
-            ? value.trim()
+            ? value.trim() || undefined
             : value
-    )
-
-    // ✅ Texto
+    ) 
+    // 🔹 Verificamos que el valor recibido sea texto.
     @IsString({
         message : 'La URL del avatar debe ser texto'
     })
-
-    // ✅ Validamos el formato URL
+    // 🔹 Verificamos que tenga un formato de URL válido.
+    // 🔹 Esta validación no comprueba que la imagen exista.
     @IsUrl({}, {
         message : 'avatarUrl debe ser una URL válida'
     })
-
-    // ✅ Respeta la Entity: avatarUrl varchar(255)
+    // 🔹 Respetamos la longitud definida en la entidad User.
     @MaxLength(255, {
         message : 'La URL del avatar no puede superar 255 caracteres'
     })
-
-    avatarUrl?: string; // 🖼️ URL opcional del avatar
+    avatarUrl?: string;  
 
 
 }

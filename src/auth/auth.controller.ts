@@ -587,7 +587,7 @@ export class AuthController {
 
 
     // ============================================================
-    // 🛡️ REGISTRAR ADMINISTRATOR
+    // 🛡️ Registrar Administrador
     // ============================================================
     //
     // 📚 Este endpoint permite registrar exclusivamente usuarios con el rol ADMINISTRATOR
@@ -776,9 +776,9 @@ export class AuthController {
             // 🔍 Verificar colegio del usuario autenticado
             // ================================================
             //
-            // 📚 Verificamos que el usuario autenticado tenga un identificador de colegio asociado.
-            // 👉 El usuario con el rol ADMINISTRATOR siempre debería pertenecer a un colegio.
-            // ❌ Si no tiene schoolId, no podrá realizar el registro de otro administrador.
+            // 🔹 Todo ADMINISTRADOR deberá pertenecer a un colegio.
+            // 🔹 Obtenemos esta información desde el JWT validado.
+            // ❌ Si no tiene un colegio asociado, rechazamos la petición.
             if(!req.user.schoolId){
 
                 // 🚫 ForbiddenException permite lanzar una excepción HTTP 403 Forbidden
@@ -787,6 +787,38 @@ export class AuthController {
                     
                     // 💬 Mensaje enviado al cliente.
                     'El administrador no pertenece a ningún colegio'
+                );
+            }
+
+            // ================================================
+            // 🔐 Evitar registros en otros colegios
+            // ================================================
+            //
+            // 🔹 Un ADMINISTRATOR solamente puede registrar nuevos administradores dentro de su propio colegio.
+            //
+            // 🔹 Durante el funcionamiento normal de nuestra aplicación Android, un ADMINISTRADOR no enviará el schoolId en el DTO.
+            //
+            // ⚠️ Sin embargo, alguien podría construir manualmente una petición HTTP utilizando herramientas externas como Postman e intentar enviar el ID de otro colegio.
+            //
+            // 🔐 Por este motivo, realizamos una validación adicional desde el backend.
+            //
+            // 📌 Ejemplo:
+            // 🔹 req.user.schoolId = "UUID-COLEGIO-A" → Obtenido del JWT.
+            // 🔹 dto.schoolId      = "UUID-COLEGIO-B" → Enviado por el cliente.
+            //
+            // ❌ Resultado: 403 Forbidden.
+            if(
+            
+                // 🔹 El operador && exige que ambas condiciones se cumplan para lanzar la excepción.
+
+                // 1️⃣ Verificamos si el cliente envió un schoolId.
+                dto.schoolId &&
+                // 2️⃣ Verificamos si el schoolId recibido es diferente al colegio del administrador autenticado.
+                dto.schoolId !== req.user.schoolId
+            ){
+
+                throw new ForbiddenException(
+                    'No puedes registrar administradores en otro colegio.'
                 );
             }
 

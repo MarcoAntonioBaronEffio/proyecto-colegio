@@ -778,7 +778,7 @@ export class AuthService {
 
 
     // ============================================================
-    // 🛡️ REGISTRAR ADMINISTRATOR
+    // 🛡️ Registrar Administrador
     // ============================================================
     //
     // 📚 Esta función registra exclusivamente usuarios con el rol ADMINISTRATOR
@@ -821,11 +821,10 @@ export class AuthService {
                 // 🔹 Por eso también lo enviamos a nuestras funciones auxiliares
                 async(manager) => {
 
-
                     // ============================================================
                     // 🛡️ Paso 2: Buscar rol Administrator
                     // ============================================================
-
+                    //
                     // 🔍 Buscamos en la base de datos el rol ADMINISTRATOR y verificamos que se encuentre activo
                     // 🔹 findActiveRole() es una función auxiliar encargada de buscar un rol activo
                     // 🔐 El rol NO es recibido desde el frontend
@@ -920,7 +919,7 @@ export class AuthService {
                         // ====================================================
                         
                         // 👤 user representa la relación existente entre Administrator y User
-                        // 🔹 No necesitamos enviar todo el objeto savedUser
+                        // 🔹 No necesitamos enviar todo el objeto user
                         // 🔹 Basta con proporcionar su identificador para establecer la relación
                         //
                         // 🔗 TypeORM utilizará este identificador para establecer la clave foránea correspondiente
@@ -994,7 +993,6 @@ export class AuthService {
             // 🔹 Se incumple una restricción de unicidad
             // 🔹 Se incumple una restricción de clave foránea
             // 🔹 Ocurre un error al guardar el administrador
-            // 🔹 Ocurre un error al actualizar su código
             // 🔹 Ocurre un problema con la base de datos
             //
             // 🔁 Si el error se produjo dentro de la transacción, TypeORM intentará revertir las operaciones realizadas
@@ -1633,7 +1631,7 @@ export class AuthService {
         // 🔹 Corresponde al UUID del colegio almacenado en nuestra base de datos PostgreSQL
         // 
         // 👑 Si registra SYSTEM_ADMINISTRATOR: Podrá seleccionar el colegio correspondiente
-        // 🛡️ Si registra ADMINISTRATOR: El schoolId debe obtenerse desde su JWT
+        // 🛡️ Si registra ADMINISTRATOR: El colegio deberá determinarse mediante su JWT
         // 🔐 El controller se encarga de determinar a qué colegio puede registrar usuarios la persona que está realizando la solicitud
         // 🔹 Esta función solamente recibe el identificador y verifica que el colegio exista
         schoolId : string,

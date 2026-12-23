@@ -1,44 +1,50 @@
-// 📦 Información que viaja dentro del JWT
-
-// 🔹 Lo utilizaremos para :
-// 1️⃣ signToken(user: JwtPayload)
-// 👉 TypeScript sabe exactamente qué datos pueden guardarse dentro del JWT
+// ============================================================
+// 📦 JWT Payload
+// ============================================================
 //
-// 2️⃣ JwtStrategy: async validate (payload: JwtPayload)
-// 👉 TypeScript sabe exactamente qué datos se recuperan del JWT
+// 🔹 Define la estructura de la información que almacenaremos dentro del JSON Web Token (JWT).
+// 🔹 Este tipo será utilizado en diferentes partes de nuestro sistema de autenticación.
 //
-// 3️⃣ AuthRequest: export interface AuthRequest extend Request { user: JwtPayload }
-// 👉 TypeScript sabe exactamente qué propiedades existen dentro de req.user
+// ============================================================
+// ============================================================
+// 🔐 ¿Dónde utilizaremos JwtPayload?
 //
-// 4️⃣ Controllers: @Req() req: AuthRequest
-// 👉 Podemos acceder de forma segura a: 
-//    req.user.sub | req.user.username | req.user.roleId | req.user.roleName | req.user.schoolId
-
-// ✅ Flujo completo
+// 1️⃣ signToken() : Define los datos que utilizaremos para generar el JWT.
+// 2️⃣ JwtStrategy.validate(): Define la estructura esperada del payload recibido depués de verificar el JWT.
+// 3️⃣ AuthRequest: Permite tipar la información del usuario autenticado disponible en req.user.
+// 4️⃣ Controllers: Permite acceder a las propiedades del usuario autenticado mediante @Req() req: AuthRequest.
+//
+// ============================================================
+// 🔁 Flujo general
+// ============================================================
+//
 // 🔹 signToken()
 // 🔹 JwtStrategy.validate()
 // 🔹 AuthRequest.user
 // 🔹 Controllers
-
+//
+// ⚠️ JwtPayload únicamente proporciona tipado en TypeScript.
+// 🔹 No realiza validaciones en tiempo de ejecución.
 export type JwtPayload = {
    
-    // 🆔 Id del usuario
+    // 🆔 Identificador único del usuario autenticado.
+    // 🔹 sub significa Subject (sujeto del token)
     sub: string;
 
-    // 👤 Nombre de usuario
+    // 👤 Nombre de usuario generado por el backend
+    // 📌 Ejemplo: SYS-123456 | SJ-654321
     username: string;
-
-    // 📧 Correo electrónico
-    // email: string;
-
-    // 🎭 ID del rol
+  
+    // 🎭 Identificador único del rol
     roleId : string;
 
-    // 🏷️ Nombre del rol
+    // 🏷️ Nombre del rol asignado al usuario.
+    // 🔹 Utilizamos nuestro enum para restringir los valores permitidos durante la compilación.
     roleName : string;
 
-    // 🏫 ID del colegio al que pertenece el usuario 
-    // 🔹 Es opcional porque SYSTEM_ADMINISTRATOR no pertenece a ningún colegio
+    // 🏫 Identificador del colegio al que pertenece el usuario.
+    // 🔹 Es opcional porque SYSTEM_ADMINISTRATOR no pertenece a ningún colegio.
+    // 🔹 Los demás roles deberán tener un colegio asociado.
     schoolId?: string;
 
 }

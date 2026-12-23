@@ -308,7 +308,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt'){
 
     // 🔍 Método ejecutado automáticamente por Passport
     // 👉 Se ejecuta después de que el token JWT fue extraído y validado
-    async validate(payload : JwtPayload) {
+    validate(payload : JwtPayload) {
 
 
         // 📦 payload contiene la información que fue guardada dentro del JWT cuando el token fue generado

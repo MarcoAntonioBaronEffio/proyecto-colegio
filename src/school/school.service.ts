@@ -972,15 +972,15 @@ export class SchoolService {
     // 
     // - Colegio San Joaquín  -> Registrado el 10/11/2026
     // - Colegio San Juan     -> Registrado el 12/11/2026
-    // - Colegio Jsvier Heraud -> Registrado el 15/11/2026
+    // - Colegio Javier Heraud -> Registrado el 15/11/2026
     //
     // 👉 El resultado estará ordenado de esta manera:
     // 
     // 1️⃣ Colegio Javier Heraud
     // 2️⃣ Colegio San Juan
-    // 3️⃣ Colegio San Joaquin
+    // 3️⃣ Colegio San Joaquín
     //
-    // 👉 Utizamos async porque realizaremos una consulta asíncrona a PostgreSQL mediante TypeORM
+    // 👉 Utilizamos async porque realizaremos una consulta asíncrona a PostgreSQL mediante TypeORM
     // 👉 Promise<School[]> significa que el método devuelve una promesa que, al resolverse correctamente, contendrá un arreglo de objetos de tipo School
     // 👉 School[] representa una lista de colegios
     // 🔹 Por ejemplo: [colegio1, colegio2, colegio3]
@@ -1001,8 +1001,11 @@ export class SchoolService {
             // =====================================================
             
             // 👉 this.repo representa el repositorio de nuestra entidad School en TypeORM
-            // 👉 El método find() permite recuperar múltiples registros de la base de datos
-            // 👉 A diferencia de findOne(), que devuelve un arreglo con los registros encontrados
+            // 👉 El método find() permite recuperar múltiples registros de la base de datos.
+            // 👉 Devuelve un arreglo con los registros encontrados.
+            // 👉 Si no existen coincidencias, devuelve un arreglo vacío [].
+            // 
+            // 👉 A diferencia de findOne(), que devuelve un único registro o null si no encuentra ninguna coincidencia.
             // 👉 Como NO estamos utilizando la propiedad where, TypeORM recuperará todos los colegios
             // 👉 También utilizamos la propiedad order para establecer el orden de los resultados
             const schools = await this.repo.find({
@@ -1020,7 +1023,7 @@ export class SchoolService {
                 // 🔹 12/11/2026 -> San Juan
                 // 🔹 10/11/2026 -> San Joaquín
                 //
-                // 👉 Si utilizáramos ASC (ASCENDENTE), el orden sería el contrario: Del colegio más antiguo al má reciente
+                // 👉 Si utilizáramos ASC (ASCENDENTE), el orden sería el contrario: Del colegio más antiguo al más reciente.
                 order: {
                     createdAt: 'DESC',
                 },
@@ -1034,9 +1037,8 @@ export class SchoolService {
             // 🔹 Por ejemplo:
             //
             // schools = [
-            //      { id : 3 , name : 'Javier Heraud' },
-            //      { id : 2 , name : 'San Juan'},
-            //      { id : 1 , name : 'San Joaquín' }
+            //      { id : '550e8400-e29b-41d4-a716-446655440000' , name : 'Javier Heraud' },
+            //      { id : '660e8400-e29b-41d4-a716-446655440000', , name : 'San Juan'},
             // ];
             // 
             // 👉 IMPORTANTE: Si PostgreSQL no encuentra ningún colegio, TypeORM devolverá un arreglo vacío

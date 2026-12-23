@@ -1,5 +1,12 @@
 import { Transform } from "class-transformer";
-import { IsEnum, IsNotEmpty, IsOptional, IsSemVer, IsString, IsUUID, MaxLength, MinLength } from "class-validator";
+import { 
+    IsEnum, 
+    IsNotEmpty, 
+    IsOptional, 
+    IsString, 
+    IsUUID, 
+    MaxLength
+} from "class-validator";
 import { DocumentType } from "src/common/enums/document-type.enum";
 import { CreateUserDto } from "./create-user.dto";
 
@@ -7,27 +14,30 @@ import { CreateUserDto } from "./create-user.dto";
 // ============================================================
 // 🛡️ CREATE ADMINISTRATOR DTO
 // ============================================================
-
-// 🔹 Este DTO contiene los datos necesarios para registrar un usuario con el rol ADMINISTRATOR
-// 🔹 Un ADMINISTRATOR representa al director, encargado o administrador de un colegio
-// 🔹 A diferencia del SYSTEM_ADMINISTRATOR, siempre deberá pertenecer a un colegio
 //
+// 🔹 Define los datos necesarios para registrar un ADMINISTRADOR.
+// 🔹 Un administrador puede representar al director o encargado de un colegio.
+// 🔹 Todo ADMINISTRADOR deberá pertenecer obligatoriamente a un colegio.
 //
 // ========================================================
 // 🧬 Herencia
 // ========================================================
 //
-// 🔹 Mediante extends heredamos las propiedades y validaciones de CreateUserDto
-// 🔹 Esto significa que no necesitamos volver a declarar los siguientes campso:
-// 👤 firstName, 👤 lastName, 🔐 password, 📱 phone?, 🖼️ avatarUrl?
-// 🔹 Solamente agregaremos las propiedades específicas de un Administrator: 📄 documentType, 🔢 documentNumber, 🏫 schoolId?
-
-
-// 🛡️ Contiene todos los datos necesarios para registrar un ADMINISTRATOR
-// 🧬 Hereda: 📧 email, 🔐 password, 👤 firstName, 👤 lastName , 📱 phone? , 🖼️ avatarUrl?
-// ✚ Agrega: 📄 documentType, 🔢 documentNumber, 🏫 schoolId?
-// 🔐 El rol NO viene desde el frontend
-// 👉 El backend utilizará directamente RoleName.ADMINISTRATOR
+// 🔹 Mediante extends heredamos las propiedades y validaciones de CreateUserDto.
+// 🔹 Agregamos únicamente los campos específicos del administradror.
+//
+// 📄 documentType → Tipo de documento.
+// 🔢 documentNumber → Número de documento.
+// 🏫 schoolId → Identificador del colegio, según el rol autenticado.
+//
+// ============================================================
+// 🔐 Datos determinados por el backend
+// ============================================================
+//
+// 🔹 El rol será asignado automáticamente como RoleName.ADMINISTRATOR.
+// 🔹 El username será generado utilizando el prefijo del colegio.
+// 🔹 La contraseña inicial será generada automáticamente.
+// 🔹 El frontend no deberá enviar estas credenciales.
 export class CreateAdministratorDto extends CreateUserDto{
 
     // ========================================================
