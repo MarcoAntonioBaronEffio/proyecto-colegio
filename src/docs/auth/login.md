@@ -36,7 +36,7 @@ POST -> https://proyecto-colegio-production.up.railway.app/api/auth/login
 
 ==========================================================================
 
-👥 Roles admintidos
+👥 Roles admitidos
 
 - SYSTEM_ADMINISTRATOR | Administrador del sistema
 - ADMINISTRATOR        | Administrador del colegio
@@ -49,8 +49,8 @@ POST -> https://proyecto-colegio-production.up.railway.app/api/auth/login
 ➡️ Petición (Request Body)
 
 {
-    "username": "systemadmin01",
-    "password": "12345678"
+     "username": "SYS-409786",
+     "password": "K1162D"   
 }
 
 Descripción de los campos

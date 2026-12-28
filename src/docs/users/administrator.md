@@ -1,90 +1,180 @@
-✅ CREAR ADMINISTRADOR
+🛡️ Administradores de colegios (ADMINISTRATOR)
 
-POST -> http://localhost:3000/api/auth/register
-POST -> https://proyecto-colegio-production.up.railway.app/api/auth/register
+✅ 1.- Registrar administrador
+📝 Descripción
 
- 
-⭐️ UN SYSTEM ADMINISTRATOR CREA A UN ADMINISTRATOR, AQUI SI ENVIA EL SCHOOL ID, PORQUE EL SELECCIONAR EL COLEGIO AL CUAL PERTENECERÁ EL ADMINSTRADOR.
+Crea una cuenta de usuario con el rol ADMINISTRATOR y su perfil de administrador. El colegio al que pertenece la nueva cuenta depende de quién realiza el registro.
 
-➡️ petición
+
+==========================================================================
+
+🌐 Endpoints
+
+🖥️ Local
+POST http://localhost:3000/api/auth/register/administrator
+
+☁️ Producción (Railway) 
+POST https://proyecto-colegio-production.up.railway.app/api/auth/register/administrator
+
+
+==========================================================================
+
+👥 Roles admitidos
+
+SYSTEM_ADMINISTRATOR : Incluye el schoolId del colegio seleccionado
+ADMINISTRATOR: Omite schoolId, el administrador autenticado obtiene el schoolId de su req.user.schoolId
+
+==========================================================================
+
+🔑 Autenticación y cabeceras
+
+El endpoint requiere el token del usuario que realiza el registro. 
+
+==========================================================================
+
+📋 Reglas de negocio
+
+- El backend asigna el rol ADMINISTRATOR y comprurba que el colegio exista.
+- Si un administrador de colegio envía un schoolId distinto al de su JWT, el controlador rechaza la petición con 403 Forbidden antes de llamar al servicio. Si coincide, el controlador igualmente usa el ID del JWT.
+- El backend genera el nombre de usuario con el prefijo del colegio y seis digitos. Por ejemplo, la I.E. San Joaquín utiliza el prefijo SJ.
+- El backend genera la contraseña inicial y guarda su hash con bcrypt. El cliente omite username, password y roleId en la petición.
+- La cuenta y el perfil se guardan en una misma transacción. Si falla el guardado del perfil, se revierte la creación de la cuenta.
+- La combinación de documentType y documentNumber debe ser única entre los perfiles de administrador.
+
+==========================================================================
+
+👑 Caso 1. El administrador del sistema selecciona un colegio
+
+El administrador del sistema selecciona la I.E. San Joaquín. El cliente incluye su identificador en el cuerpo de la petición.
+
+➡️ Petición
 
 {
-    "email": "admin13@test.com",
-    "password": "12345678",
-    "firstName": "Luis",
-    "lastName": "Gonzalez",
-    "schoolId": "6e8ef9aa-ce26-4a83-97c2-ff786a0d51cb",
+    "firstName": "Carlos Alberto",
+    "lastName": "Pérez García",
+    "phone": "987654321",
     "documentType": "DNI",
-    "documentNumber": "12345678"
+    "documentNumber": "45678912",
+ ⭐️ "schoolId": "7ae851d3-6b7e-474a-94b9-e5ea936dc041"
 }
 
-git add .
-git commit - m 
-git push origin main
 
-⬅️ respuesta:
+⬅️ Respuesta 201 Created
 
 {
     "success": true,
-    "mssage": "Administrador registrado con éxito",
+    "message": "Administrador registrado con éxito",
     "data": {
-        "id": "1e150cea-cd43-4a1b-b449-0fa96b1f2732",
-        "email": "admin13@test.com",
-        "firstName": "Luis",
-        "lastName": "Gonzalez",
-        "role": {
-            "id": "6742ef69-f5b1-4f8f-9588-4bd1100135c8"
+        "user": {
+            "id": "1121e421-682c-48b6-a2cf-2618fc91ac2c",
+            "username": "SJ-994262",
+            "firstName": "Carlos Alberto",
+            "lastName": "Pérez García",
+            "role": {
+                "id": "16a24e13-0f90-4ba2-9a6b-c8defa0b1130"
+            },
+            "phone": "987654321",
+            "address": null,
+            "avatarUrl": null,
+            "status": "ACTIVE",
+            "createdAt": "2026-12-24T00:38:56.159Z",
+            "updatedAt": "2026-12-24T00:38:56.159Z",
+            "school": {
+                "id": "7ae851d3-6b7e-474a-94b9-e5ea936dc041"
+            }
         },
-        "phone": null,
-        "address": null,
-        "avatarUrl": null,
-        "status": "ACTIVE",
-        "createdAt": "2026-08-30T22:42:06.094Z",
-        "updatedAt": "2026-08-30T22:42:06.094Z",
-        "school": {
-            "id": "6e8ef9aa-ce26-4a83-97c2-ff786a0d51cb"
+        "credentials": {
+            "username": "SJ-994262",
+            "password": "O9369A"
         }
     }
 }
 
-=============================================================================
 
+==========================================================================
 
-⭐️ UN ADMINISTRATOR CREA A UN ADMINISTRATOR, AQUI NO ENVIA EL SCHOOL ID, PORQUE ESE SCHOOL ID SERÁ EXTRAIDO DE SU TOKEN
-1️⃣ Iniciar sesión como administrator: POST : https://proyecto-colegio-production.up.railway.app/api/auth/login
+🛡️ Caso 2. Un administrador registra a otro en su propio colegio
+
+Carlos inicia sesión como ADMINISTRATOR y registra a María. El cliente omite schoolId porque el JWT de Carlos ya identifica a la I.E. San Joaquín.
+
+Petición
 
 {
-    "email" : "admin13@test.com",
-    "password" : "12345678"
+    "firstName": "José Luis",
+    "lastName": "Cubas Barboza",
+    "phone": "987654323",
+    "documentType": "DNI",
+    "documentNumber": "45678914"
 }
 
-2️⃣ Extraer token validado, por ejemplo: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZTE1MGNlYS1jZDQzLTRhMWItYjQ0OS0wZmE5NmIxZjI3MzIiLCJlbWFpbCI6ImFkbWluMTNAdGVzdC5jb20iLCJyb2xlSWQiOiI2NzQyZWY2OS1mNWIxLTRmOGYtOTU4OC00YmQxMTAwMTM1YzgiLCJyb2xlTmFtZSI6IkFETUlOSVNUUkFUT1IiLCJzY2hvb2xJZCI6IjZlOGVmOWFhLWNlMjYtNGE4My05N2MyLWZmNzg2YTBkNTFjYiIsImlhdCI6MTc4ODEzMDU1NCwiZXhwIjoxNzg4MjE2OTU0fQ.4k_Xf9gPyKtlU8L_r0FXxMpYiDwfs59PXCiFTfERQu4
-
-3️⃣ Hacer petición: 
-
-POST : https://proyecto-colegio-production.up.railway.app/api/auth/register/administrator
-
-4️⃣ Obtenemos la respuesta: 
+Respuesta 
 
 {
     "success": true,
-    "mssage": "Administrador registrado con éxito",
+    "message": "Administrador registrado con éxito",
     "data": {
-        "id": "3e995be4-4522-4292-96f8-f63e73d0ba78",
-        "email": "systemadmin13113@admin.com",
-        "firstName": "Marcoc",
-        "lastName": "Barón Effio",
-        "role": {
-            "id": "6742ef69-f5b1-4f8f-9588-4bd1100135c8"
+        "user": {
+            "id": "dea3d522-01b4-47dc-b1c2-76a84e84e403",
+            "username": "SJ-657982",
+            "firstName": "José Luis",
+            "lastName": "Cubas Barboza",
+            "role": {
+                "id": "16a24e13-0f90-4ba2-9a6b-c8defa0b1130"
+            },
+            "phone": "987654323",
+            "address": null,
+            "avatarUrl": null,
+            "status": "ACTIVE",
+            "createdAt": "2026-12-24T00:54:18.687Z",
+            "updatedAt": "2026-12-24T00:54:18.687Z",
+            "school": {
+                "id": "7ae851d3-6b7e-474a-94b9-e5ea936dc041"
+            }
         },
-        "phone": null,
-        "address": null,
-        "avatarUrl": null,
-        "status": "ACTIVE",
-        "createdAt": "2026-08-30T22:56:59.549Z",
-        "updatedAt": "2026-08-30T22:56:59.549Z",
-        "school": {
-            "id": "6e8ef9aa-ce26-4a83-97c2-ff786a0d51cb"
+        "credentials": {
+            "username": "SJ-657982",
+            "password": "X8190I"
         }
     }
 }
+
+==========================================================================
+
+En ambas respuestas, data.user.school.id identifica al mismo colegio. El backend entrega la contraseña inicial en data.credentials.password únicamente durante el registro y excluye passwordHash. Los ejemplos ocultan las contraseñas reales.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

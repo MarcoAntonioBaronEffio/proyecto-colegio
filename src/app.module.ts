@@ -24,6 +24,7 @@ import { Classroom } from './entities/classroom.entity';
 import { EnrollmentModule } from './enrollment/enrollment.module';
 import { CourseService } from './course/course.service';
 import { SystemAdministrator } from './entities/system_administrator.entity';
+import { AdministratorModule } from './administrator/administrator.module';
 
 @Module({
   //imports: aquí definimos qué módulos externos va a usar tu aplicación NestJS en la raíz.
@@ -85,7 +86,7 @@ import { SystemAdministrator } from './entities/system_administrator.entity';
     AuthModule, 
     SchoolYearsModule, 
     GradesModule, 
-    SectionModule, StudentModule, SchoolModule, ClassroomModule, EnrollmentModule,
+    SectionModule, StudentModule, SchoolModule, ClassroomModule, EnrollmentModule, AdministratorModule,
     //✅ En resumen: Este bloque configura NestJS para leer variables del ".env" y con ellas conectarte a PostgreSQL usando TypeORM,
     //cargando automáticamente las entidades y, en modo desarrollo, creando las tablas 
   ],
