@@ -425,7 +425,7 @@ export class SchoolService {
                 institutionType: school.institutionType,
 
                 // 🔹 Niveles educativos que ofrece el colegio.
-                levelOffered: school.levelsOffered,
+                levelsOffered: school.levelsOffered,
 
                 // =============================================
                 // 🚦 Estado del colegio
