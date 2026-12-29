@@ -72,7 +72,7 @@ export interface SchoolListItem{
     institutionType: InstitutionType;
 
     // 🔹 Niveles educativos que ofrece el colegio.
-    levelOffered: LevelsOffered;
+    levelsOffered: LevelsOffered;
 
     // ==========================================
     // 🚦 Estado del colegio
