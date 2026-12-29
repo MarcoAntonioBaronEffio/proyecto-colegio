@@ -6,6 +6,7 @@ import { ApiResponse } from 'src/common/interfaces/api-response.interface';
 import { School } from 'src/entities/school.entity';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { SchoolForAdministratorRegistrationResponse } from './response/school-for-administrator-registration.response';
+import { SchoolListItem } from './interfaces/school-list-item.interface';
 
 // 🏫 Controlador encargado de gestionar los colegios del sistema
 // 👉 Todas las rutas definidas aquí comenzarán con /schools
@@ -45,22 +46,36 @@ export class SchoolController {
     }
 
 
-    // 📋 Obtener todos los colegios
-    // 📍 Endpoint: GET /schools
-    // 📤 Devuelve la lista completa de colegios registrados
+    // ==========================================================
+    // 📋 Obtener todos los colegios registrados
+    // ==========================================================
+    // 
+    // 🔹 Endpoint: GET /api/schools
+    // 🔸 Obtiene todos los colegios registrados en el sistema.
+    // 🔸 Los colegios se devuelven de más reciente al más antiguo.
+    // 🔸 Cada colegio tendrá la estructura definida en SchoolListItem.
+    //
+    // 🔹 Promise : Representa el resultado de una operación asíncrona.
+    // 🔹 ApiResponse : Define la estructura general de la respuesta.
+    // 🔹 SchoolListItem[] : Representa un arreglo de colegios.
     @Get()
-    async findAll() : Promise<ApiResponse<School[]>>{
+    async findAll() : Promise<ApiResponse<SchoolListItem[]>>{
 
-        // 🚀 Solicitamos al servicio todos los colegios registrados
+        // 🚀 Solicitamos al servicio todos los colegios registrados.
+        // 🔸 El servicio devuelve un arreglo de tipo SchoolListItem[].
         const schools = await this.service.findAll();
         
-        // 📨 Devolvemos la respuesta utilizando el formato estándar ApiResponse
+        // 📨 Devolvemos la respuesta utilizando nuestra interfaz ApiResponse.
         return{
-            // ✅ La operación se realizó correctamente
+
+            // ✅ Indicamos que la operación se realizó correctamente.
             success: true,
-            // 💬 Mensaje descriptivo para el cliente
+
+            // 💬 Mensaje descriptivo para el cliente.
             message: 'Listado de colegios obtenido correctamente',
-            // 📦 Lista de colegios
+
+            // 📦 Arreglo de colegios con la estructura de SchooListItem.
+            // 🔸 Si no existen colegios registrados, devolvemos [].
             data: schools,
         };
     }

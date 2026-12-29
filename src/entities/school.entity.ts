@@ -222,7 +222,7 @@ export class School {
         type: 'varchar', 
         length: 80, 
         nullable : true})  
-    department?: string; 
+    department?: string | null; 
 
  
     // 🏙️ Provincia donde se ubica el colegio
@@ -231,7 +231,7 @@ export class School {
         type: 'varchar', 
         length: 80, 
         nullable : true})  
-    province?: string;  
+    province?: string | null;  
 
 
     // 🧾 Distrito donde se ubica el colegio
@@ -241,7 +241,7 @@ export class School {
         length: 80,
         nullable: true
     })
-    district?: string;
+    district?: string | null;
 
 
     // ===============================================

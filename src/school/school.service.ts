@@ -4,6 +4,7 @@ import { School, SchoolStatus } from 'src/entities/school.entity';
 import { QueryFailedError, Repository } from 'typeorm';
 import { CreateSchoolDto } from './dto/create-school.dto';
 import { SchoolForAdministratorRegistrationResponse } from './response/school-for-administrator-registration.response';
+import { SchoolListItem } from './interfaces/school-list-item.interface';
 
 // 🧩 Declaramos el servicio de School
 // 👉 Aqui se implementa toda la lógica de negocio relacionada con los colegios
@@ -298,6 +299,204 @@ export class SchoolService {
             throw new InternalServerErrorException(
                 'Error inesperado al crear el colegio'
             );
+        }
+    }
+
+
+    // =========================================================
+    // 📋 Obtener todos los colegios registrados
+    // =========================================================
+    //
+    // 🔹 Obtiene todos los colegios registrados en PostgreSQL.
+    // 🔸 Los ordena desde el más reciente hasta el más antiguo.
+    // 🔸 Devuelve únicamente las propiedades definidas en SchoolListItem.
+    //
+    // 🔹 Promise<SchoolListItem[]>
+    // 🔸 Representa una promesa que, al resolverse correctamente, contendrá un arreglo de objetos de tipo SchoolListItem.
+    async findAll() : Promise<SchoolListItem[]>{
+
+  
+        // 👉 Utilizamos try para ejecutar la consulta a PostgreSQL y controlar los posibles errores
+        // 👉 Si ocurre un error durante la consulta, la ejecución pasará al bloque catch
+        try{
+
+            // =====================================================
+            // 🔍 1. Consultar todos los colegios
+            // =====================================================
+            
+            // 👉 this.repo representa el repositorio de nuestra entidad School en TypeORM
+            // 👉 El método find() permite recuperar múltiples registros de la base de datos.
+            // 👉 Devuelve un arreglo con los registros encontrados.
+            // 👉 Si no existen coincidencias, devuelve un arreglo vacío [].
+            // 
+            // 👉 A diferencia de findOne(), que devuelve un único registro o null si no encuentra ninguna coincidencia.
+            // 👉 Como NO estamos utilizando la propiedad where, TypeORM recuperará todos los colegios
+            // 👉 También utilizamos la propiedad order para establecer el orden de los resultados
+            const schools = await this.repo.find({
+
+                // =============================================
+                // 📅 ORDENAR POR FECHA DE CREACIÓN
+                // =============================================
+
+                // 👉 order indica cómo queremos ordenar los registros obtenidos
+                // 👉 createdAt es la propiedad de nuestra entidad School que almacena la fecha y hora de creación del colegio
+                // 👉 DESC significa DESCENDENTE
+                // 🔹 Para fechas, significa: Del colegio más reciente al más antiguo
+                // 👉 Ejemplo:
+                // 🔹 15/11/2026 -> Javier Heraud
+                // 🔹 12/11/2026 -> San Juan
+                // 🔹 10/11/2026 -> San Joaquín
+                //
+                // 👉 Si utilizáramos ASC (ASCENDENTE), el orden sería el contrario: Del colegio más antiguo al más reciente.
+                order: {
+                    createdAt: 'DESC',
+                },
+            });
+
+            // =================================================
+            // 🔄 2. Transformar la lista de colegios
+            // =================================================
+
+            // 🔹 Utilizamos map() para recorrer el arreglo de colegios.
+            // 🔸 Por cada colegio construimos un nuevo objeto.
+            // 🔸 Este objeto tendrá la estructura definida en SchoolListItem.
+            // 🔸 map() genera un nuevo arreglo sin modificar el original.
+            //
+            // 🔹 school representa el colegio que estamos recorriendo.
+            // 🔹 SchoolListItem indica el tipo de objeto que debemos devolver en cada recorrido.
+            return schools.map((school) : SchoolListItem => ({
+
+                // =============================================
+                // 🆔 Identificación
+                // =============================================
+
+                // 🔹 Identificador único del colegio.
+                id: school.id,
+
+                // 🔹 Nombre oficial del colegio.
+                name: school.name,
+
+                // 🔹 Número de RUC del colegio.
+                // 🔸 Si es null o undefined, devolvemos null.
+                // 🔸 Si contiene un valor, lo conservamos.
+                ruc: school.ruc ?? null,
+
+                // =============================================
+                // 📞 Información de contacto
+                // =============================================
+
+                // 🔹 Dirección física del colegio.
+                address: school.address ?? null,
+
+                // 🔹 Número de teléfono institucional
+                phone: school.phone ?? null,
+
+                // 🔹 Correo electrónico institucional
+                email: school.email ?? null,
+
+                // 🔹 Nombre del director del colegio.
+                directorName: school.directorName ?? null,
+
+                // =============================================
+                // 🖼️ Identidad visual
+                // =============================================
+                
+                // 🔹 URL del logotipo institucional.
+                logoUrl: school.logoUrl ?? null,
+
+                // =============================================
+                // 🌎 Ubicación geográfica
+                // =============================================
+
+                // 🔹 Departamento donde se ubica el colegio
+                department: school.department ?? null,
+
+                // 🔹 Provincia donde se ubica el colegio.
+                province: school.province ?? null,
+
+                // 🔹 Distrito donde se ubica el colegio.
+                district: school.district ?? null,
+
+                // =============================================
+                // 🎓 Configuración académica
+                // =============================================
+
+                // 🔹 Tipo de institución educativa.
+                institutionType: school.institutionType,
+
+                // 🔹 Niveles educativos que ofrece el colegio.
+                levelOffered: school.levelsOffered,
+
+                // =============================================
+                // 🚦 Estado del colegio
+                // =============================================
+
+                // 🔹 Estado actual del colegio dentro del SaaS
+                status: school.status,
+
+                // =============================================
+                // 🕒 Auditoria
+                // =============================================
+
+                // 🔹 Fecha de creación del registro.
+                createdAt: school.createdAt,
+
+                // 🔹 Fecha de la última actualización
+                updatedAt: school.updatedAt,
+
+            }));
+
+        }catch(error){
+
+            // =================================================
+            // 🗄️ 4. IDENTIFICAR ERRORES DE CONSULTA SQL
+            // =================================================
+
+            // 👉 Este bloque se ejecutará si ocurre un error durante la ejecución del try.
+
+            // 👉 Primero comprobamos si el error es una instancia de QueryFailedError.
+
+            // 👉 QueryFailedError es una excepción de TypeORM que representa un fallo al ejecutar una consulta contra la base de datos.
+
+            // 👉 Por ejemplo:
+            //
+            // 🔹 Intentar consultar una columna inexistente.
+            // 🔹 Intentar consultar una tabla inexistente.
+            // 🔹 Ejecutar una consulta SQL incorrecta.
+            //
+            // 👉 IMPORTANTE: No todos los errores relacionados con PostgreSQL son necesariamente QueryFailedError. 
+            // 👉 Los errores de conexión, por ejemplo, podrían llegar como otro tipo de excepción.
+            if(error instanceof QueryFailedError){
+
+                // 👉 Si el error proviene de una consulta SQL, devolvemos una excepción HTTP 500. 
+                // 👉 HTTP 500 significa que ocurrió un problema interno en el servidor. 
+                // 👉 No enviamos detalles técnicos de PostgreSQL al cliente para evitar revelar información sobre nuestra base de datos. 
+                // 👉 NOTA: Usamos InternalServerErrorException (500) porque el fallo es interno del servidor.
+
+                throw new InternalServerErrorException(
+                    'Error de base de datos al obtener los colegios',
+                );
+            }
+
+            // =================================================
+            // 💥 5. MANEJAR OTROS ERRORES INESPERADOS
+            // =================================================
+
+            // 👉 Si llegamos hasta aquí, significa que ocurrió un error que NO fue identificado como QueryFailedError.
+
+            // 👉 Por ejemplo:
+            //
+            // 🔹 Un error inesperado de programación.
+            // 🔹 Un problema de conexión no representado mediante QueryFailedError.
+            // 🔹 Otro error no contemplado.
+
+            // 👉 Como no conocemos específicamente su causa, devolvemos una excepción HTTP 500.        
+            // 👉 De esta manera evitamos enviar detalles internos del backend a nuestra aplicación.
+
+            throw new InternalServerErrorException(
+                'Error inesperado al obtener los colegios',
+            );
+
         }
     }
 
@@ -961,145 +1160,7 @@ export class SchoolService {
         return expiresAt;
     }
  
-    // =========================================================
-    // 📋 OBTENER TODOS LOS COLEGIOS REGISTRADOS
-    // =========================================================
-    
-    // 👉 Este método obtiene la lista de todos los colegios que se encuentran registrados en PostgreSQL
-    // 👉 Los colegios se devolverán ordenados por su fecha de creación, desde el más reciente hasta el más antiguo.
-    //
-    // 🔹 EJEMPLO:
-    // 
-    // - Colegio San Joaquín  -> Registrado el 10/11/2026
-    // - Colegio San Juan     -> Registrado el 12/11/2026
-    // - Colegio Javier Heraud -> Registrado el 15/11/2026
-    //
-    // 👉 El resultado estará ordenado de esta manera:
-    // 
-    // 1️⃣ Colegio Javier Heraud
-    // 2️⃣ Colegio San Juan
-    // 3️⃣ Colegio San Joaquín
-    //
-    // 👉 Utilizamos async porque realizaremos una consulta asíncrona a PostgreSQL mediante TypeORM
-    // 👉 Promise<School[]> significa que el método devuelve una promesa que, al resolverse correctamente, contendrá un arreglo de objetos de tipo School
-    // 👉 School[] representa una lista de colegios
-    // 🔹 Por ejemplo: [colegio1, colegio2, colegio3]
-    // 👉 Este método solamente consulta información
-    // 👉 NO registra, modifica ni elimina colegios
-    async findAll() : Promise<School[]>{
 
-        // =====================================================
-        // 🛡️ 1. INICIAR EL BLOQUE TRY
-        // =====================================================
-
-        // 👉 Utilizamos try para ejecutar la consulta a PostgreSQL y controlar los posibles errores
-        // 👉 Si ocurre un error durante la consulta, la ejecución pasará al bloque catch
-        try{
-
-            // =====================================================
-            // 🔍 2. CONSULTAR TODOS LOS COLEGIOS EN POSTGRESQL
-            // =====================================================
-            
-            // 👉 this.repo representa el repositorio de nuestra entidad School en TypeORM
-            // 👉 El método find() permite recuperar múltiples registros de la base de datos.
-            // 👉 Devuelve un arreglo con los registros encontrados.
-            // 👉 Si no existen coincidencias, devuelve un arreglo vacío [].
-            // 
-            // 👉 A diferencia de findOne(), que devuelve un único registro o null si no encuentra ninguna coincidencia.
-            // 👉 Como NO estamos utilizando la propiedad where, TypeORM recuperará todos los colegios
-            // 👉 También utilizamos la propiedad order para establecer el orden de los resultados
-            const schools = await this.repo.find({
-
-                // =============================================
-                // 📅 ORDENAR POR FECHA DE CREACIÓN
-                // =============================================
-
-                // 👉 order indica cómo queremos ordenar los registros obtenidos
-                // 👉 createdAt es la propiedad de nuestra entidad School que almacena la fecha y hora de creación del colegio
-                // 👉 DESC significa DESCENDENTE
-                // 🔹 Para fechas, significa: Del colegio más reciente al más antiguo
-                // 👉 Ejemplo:
-                // 🔹 15/11/2026 -> Javier Heraud
-                // 🔹 12/11/2026 -> San Juan
-                // 🔹 10/11/2026 -> San Joaquín
-                //
-                // 👉 Si utilizáramos ASC (ASCENDENTE), el orden sería el contrario: Del colegio más antiguo al más reciente.
-                order: {
-                    createdAt: 'DESC',
-                },
-            });
-
-            // =================================================
-            // 📤 3. DEVOLVER LA LISTA DE COLEGIOS
-            // =================================================
-
-            // 👉 Una vez finalizada la consulta, la variable schools contendrá los colegios encontrados
-            // 🔹 Por ejemplo:
-            //
-            // schools = [
-            //      { id : '550e8400-e29b-41d4-a716-446655440000' , name : 'Javier Heraud' },
-            //      { id : '660e8400-e29b-41d4-a716-446655440000', , name : 'San Juan'},
-            // ];
-            // 
-            // 👉 IMPORTANTE: Si PostgreSQL no encuentra ningún colegio, TypeORM devolverá un arreglo vacío
-            // 👉 Finalmente, devolvemos el arreglo
-            // 👉 El controlador podrá utilizar este resultado para construir la respuesta HTTP que recibirá nuestra aplicación Android
-            
-            return schools;
-
-        }catch(error){
-
-            // =================================================
-            // 🗄️ 4. IDENTIFICAR ERRORES DE CONSULTA SQL
-            // =================================================
-
-            // 👉 Este bloque se ejecutará si ocurre un error durante la ejecución del try.
-
-            // 👉 Primero comprobamos si el error es una instancia de QueryFailedError.
-
-            // 👉 QueryFailedError es una excepción de TypeORM que representa un fallo al ejecutar una consulta contra la base de datos.
-
-            // 👉 Por ejemplo:
-            //
-            // 🔹 Intentar consultar una columna inexistente.
-            // 🔹 Intentar consultar una tabla inexistente.
-            // 🔹 Ejecutar una consulta SQL incorrecta.
-            //
-            // 👉 IMPORTANTE: No todos los errores relacionados con PostgreSQL son necesariamente QueryFailedError. 
-            // 👉 Los errores de conexión, por ejemplo, podrían llegar como otro tipo de excepción.
-            if(error instanceof QueryFailedError){
-
-                // 👉 Si el error proviene de una consulta SQL, devolvemos una excepción HTTP 500. 
-                // 👉 HTTP 500 significa que ocurrió un problema interno en el servidor. 
-                // 👉 No enviamos detalles técnicos de PostgreSQL al cliente para evitar revelar información sobre nuestra base de datos. 
-                // 👉 NOTA: Usamos InternalServerErrorException (500) porque el fallo es interno del servidor.
-
-                throw new InternalServerErrorException(
-                    'Error de base de datos al obtener los colegios',
-                );
-            }
-
-            // =================================================
-            // 💥 5. MANEJAR OTROS ERRORES INESPERADOS
-            // =================================================
-
-            // 👉 Si llegamos hasta aquí, significa que ocurrió un error que NO fue identificado como QueryFailedError.
-
-            // 👉 Por ejemplo:
-            //
-            // 🔹 Un error inesperado de programación.
-            // 🔹 Un problema de conexión no representado mediante QueryFailedError.
-            // 🔹 Otro error no contemplado.
-
-            // 👉 Como no conocemos específicamente su causa, devolvemos una excepción HTTP 500.        
-            // 👉 De esta manera evitamos enviar detalles internos del backend a nuestra aplicación.
-
-            throw new InternalServerErrorException(
-                'Error inesperado al obtener los colegios',
-            );
-
-        }
-    }
 
     // 🔍 Obtener un colegio por su identificador
     // 📥 Recibe el UUID del colegio
